@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PizzaTeigBerechner</string>
+
+    <string name="title">Pizza Teig Berechner</string>
+    <string name="sub_title">(für Samstags)</string>
+    <string name="amount">Anzahl</string>
+    <string name="weight_normal">Normal</string>
+    <string name="weight_big">Groß/Dicker Rand</string>
+    <string name="weight_sheet">Blech</string>
+    <string name="ingredients_title">Zutaten</string>
+    <string name="flour">Mehl</string>
+    <string name="water">Wasser</string>
+    <string name="oil">Öl</string>
+    <string name="salt">Salz</string>
+    <string name="yeast">Hefe</string>
+    <string name="sugar">Zucker</string>
+</resources>

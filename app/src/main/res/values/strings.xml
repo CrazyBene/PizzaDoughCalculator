@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">PizzaDoughCalculator</string>
+
+    <string name="title">Pizza Dough Calculator</string>
+    <string name="sub_title">(for Saturdays)</string>
+    <string name="gram_unit" translatable="false">g</string>
+    <string name="amount">Amount</string>
+    <string name="weight_normal">Normal</string>
+    <string name="weight_big">Big/Bigger Crust</string>
+    <string name="weight_sheet">Sheet</string>
+
+    <string name="ingredients_title">Ingredients</string>
+    <string name="flour">Flour</string>
+    <string name="water">Water</string>
+    <string name="oil">Oil</string>
+    <string name="salt">Salt</string>
+    <string name="yeast">Yeast</string>
+    <string name="sugar">Sugar</string>
+</resources>
