@@ -1,0 +1,119 @@
+package io.github.crazybene.pizzadoughcalculator.presentation
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.crazybene.pizzadoughcalculator.R
+
+@Composable
+fun IngredientsResult(
+    flourWeight: Float,
+    waterWeight: Float,
+    saltWeight: Float,
+    yeastWeight: Float,
+    oilWeight: Float,
+    sugarWeight: Float,
+) {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large)
+                .padding(24.dp),
+    ) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("📋", style = MaterialTheme.typography.headlineSmall)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    stringResource(R.string.ingredients_title),
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                IngredientRow("🌾", stringResource(R.string.flour), flourWeight)
+                IngredientRow("💧", stringResource(R.string.water), waterWeight)
+                IngredientRow("🧂", stringResource(R.string.salt), saltWeight)
+                IngredientRow("🦠", stringResource(R.string.yeast), yeastWeight)
+                IngredientRow("🫒", stringResource(R.string.oil), oilWeight)
+                IngredientRow("🍬", stringResource(R.string.sugar), sugarWeight)
+            }
+        }
+    }
+}
+
+@Composable
+private fun IngredientRow(
+    emoji: String,
+    name: String,
+    value: Float,
+) {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
+                .padding(16.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(emoji, style = MaterialTheme.typography.bodyLarge)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    name,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium)
+                )
+            }
+
+            Text(
+                "${
+                    when {
+                        value < 10 -> "%.2f".format(value)
+                        value < 100 -> "%.1f".format(value)
+                        else -> "%.0f".format(value)
+                    }
+                } g",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun IngredientsResultPreview() {
+    IngredientsResult(
+        flourWeight = 611f,
+        waterWeight = 348f,
+        saltWeight = 12.2f,
+        yeastWeight = 4.6f,
+        oilWeight = 18.3f,
+        sugarWeight = 6.1f,
+    )
+}

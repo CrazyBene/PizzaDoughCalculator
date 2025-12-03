@@ -1,145 +1,174 @@
 package io.github.crazybene.pizzadoughcalculator.presentation
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.crazybene.pizzadoughcalculator.R
+import io.github.crazybene.pizzadoughcalculator.domain.Dough
 
 @Composable
 fun DoughRow(
-    weightLabel: String,
-    weight: Int,
-    amount: Int,
+    dough: Dough,
+    doughName: String,
     onWeightChange: ((Int) -> Unit)? = null,
     onAmountChange: (Int) -> Unit,
     onDelete: (() -> Unit)? = null,
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min)
-                .padding(16.dp, 0.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large)
+            .padding(20.dp),
     ) {
-        if (onDelete != null) {
-            FilledIconButton(
-                onClick = {
-                    onDelete()
-                },
-                shape = MaterialTheme.shapes.small,
-                modifier =
-                    Modifier
-                        .height(56.dp)
-                        .aspectRatio(.5f),
-                colors =
-                    IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError,
-                    ),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.delete),
-                    contentDescription = "",
-                )
-            }
-        }
-
-        TextField(
-            modifier = Modifier.weight(1f),
-            value = weight.toString(),
-            onValueChange = { value ->
-                onWeightChange?.invoke(value.filter { it.isDigit() }.toIntOrNull() ?: 0)
-            },
-            textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.End),
-            suffix = {
-                Text(stringResource(R.string.gram_unit))
-            },
-            label = {
-                Text(weightLabel, maxLines = 1)
-            },
-            enabled = onWeightChange != null,
-        )
-
-        TextField(
-            modifier = Modifier.weight(1f),
-            value = amount.toString(),
-            onValueChange = { value ->
-                onAmountChange.invoke(value.filter { it.isDigit() }.toIntOrNull() ?: 0)
-            },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.End),
-            label = {
-                Text(text = stringResource(R.string.amount), maxLines = 1)
-            },
-        )
-
-        Column(
-            modifier =
-                Modifier
-                    .height(56.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            FilledIconButton(
-                onClick = {
-                    onAmountChange(amount + 1)
-                },
-                shape = MaterialTheme.shapes.small,
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .aspectRatio(2f),
-                colors =
-                    IconButtonDefaults.filledIconButtonColors(),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.add),
-                    contentDescription = "",
-                )
+            if (onDelete == null) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        doughName,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                    )
+
+                    Text(
+                        "${dough.weight} g",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            } else {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    FilledIconButton(
+                        onClick = onDelete,
+                        shape = MaterialTheme.shapes.small,
+                        colors =
+                        IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        ),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.delete),
+                            contentDescription = "Decrease amount",
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
+
+                    OutlinedTextField(
+                        modifier = Modifier.weight(1f),
+                        value = dough.weight.toString(),
+                        onValueChange = { value ->
+                            onWeightChange?.invoke(value.filter { it.isDigit() }.toIntOrNull() ?: 0)
+                        },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        textStyle =
+                        MaterialTheme.typography.bodyMedium.copy(
+                            textAlign = TextAlign.End
+                        ),
+                        suffix = {
+                            Text(
+                                "g",
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        },
+                        shape = MaterialTheme.shapes.medium,
+                        singleLine = true,
+                    )
+                }
             }
 
-            FilledIconButton(
-                onClick = {
-                    onAmountChange(amount - 1)
-                },
-                shape = MaterialTheme.shapes.small,
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .aspectRatio(2f),
-                colors =
-                    IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError,
-                    ),
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.remove),
-                    contentDescription = "",
+                FilledIconButton(
+                    onClick = { onAmountChange(dough.amount - 1) },
+                    shape = MaterialTheme.shapes.small,
+                    colors =
+                    IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    ),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.remove),
+                        contentDescription = "Decrease amount",
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+
+                Text(
+                    "${dough.amount}",
+                    style = MaterialTheme.typography.headlineSmall,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.widthIn(min = 48.dp),
                 )
+
+                FilledIconButton(
+                    onClick = { onAmountChange(dough.amount + 1) },
+                    shape = MaterialTheme.shapes.small,
+                    colors =
+                    IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.add),
+                        contentDescription = "Increase amount",
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
             }
         }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PreviewDoughRow() {
+    DoughRow(
+        dough = Dough(180, 2),
+        doughName = "Test",
+        onAmountChange = {},
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PreviewDoughRowCustom() {
+    DoughRow(
+        dough = Dough(180, 2),
+        doughName = "Test",
+        onWeightChange = {},
+        onAmountChange = {},
+        onDelete = {},
+    )
 }

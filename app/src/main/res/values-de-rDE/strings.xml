@@ -7,7 +7,8 @@
     <string name="amount">Anzahl</string>
     <string name="weight_normal">Normal</string>
     <string name="weight_big">Groß/Dicker Rand</string>
-    <string name="weight_sheet">Blech</string>
+    <string name="weight_small_sheet">Blech (2/3)</string>
+    <string name="weight_sheet">Ganzes Blech</string>
     <string name="ingredients_title">Zutaten</string>
     <string name="flour">Mehl</string>
     <string name="water">Wasser</string>

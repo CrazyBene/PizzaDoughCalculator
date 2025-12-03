@@ -1,7 +1,6 @@
 package io.github.crazybene.pizzadoughcalculator.domain
 
 import androidx.lifecycle.ViewModel
-import io.github.crazybene.pizzadoughcalculator.data.TestDataRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -14,7 +13,7 @@ class CalculatorViewModel : ViewModel() {
     fun setNormalAmount(amount: Int) {
         _calculatorState.update { currentState ->
             currentState.copy(
-                normalAmount = max(amount, 0),
+                normalSize = currentState.normalSize.copy(amount = max(0, amount)),
             )
         }
     }
@@ -22,15 +21,15 @@ class CalculatorViewModel : ViewModel() {
     fun setBigAmount(amount: Int) {
         _calculatorState.update { currentState ->
             currentState.copy(
-                bigAmount = max(amount, 0),
+                bigSize = currentState.bigSize.copy(amount = max(0, amount)),
             )
         }
     }
 
-    fun setSheetAmount(amount: Int) {
+    fun setSmallSheetAmount(amount: Int) {
         _calculatorState.update { currentState ->
             currentState.copy(
-                sheetAmount = max(amount, 0),
+                smallSheetSize = currentState.smallSheetSize.copy(amount = max(0, amount)),
             )
         }
     }
@@ -38,7 +37,7 @@ class CalculatorViewModel : ViewModel() {
     fun addDoughRow() {
         _calculatorState.update { currentState ->
             currentState.copy(
-                doughRows = currentState.doughRows + DoughRow(0, 0),
+                doughRows = currentState.doughRows + Dough(0),
             )
         }
     }
@@ -64,7 +63,7 @@ class CalculatorViewModel : ViewModel() {
                     currentState.doughRows.toMutableList().apply {
                         this[index] =
                             this[index].copy(
-                                amount = amount,
+                                amount = max(0, amount),
                             )
                     },
             )
@@ -81,7 +80,7 @@ class CalculatorViewModel : ViewModel() {
                     currentState.doughRows.toMutableList().apply {
                         this[index] =
                             this[index].copy(
-                                weight = weight,
+                                weight = max(0, weight),
                             )
                     },
             )

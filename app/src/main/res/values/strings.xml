@@ -7,7 +7,8 @@
     <string name="amount">Amount</string>
     <string name="weight_normal">Normal</string>
     <string name="weight_big">Big/Bigger Crust</string>
-    <string name="weight_sheet">Sheet</string>
+    <string name="weight_small_sheet">Sheet (2/3)</string>
+    <string name="weight_sheet">Whole Sheet</string>
 
     <string name="ingredients_title">Ingredients</string>
     <string name="flour">Flour</string>

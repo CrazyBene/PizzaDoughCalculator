@@ -4,9 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
@@ -20,7 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.crazybene.pizzadoughcalculator.R
@@ -38,89 +38,87 @@ fun Calculator(
     val scrollState = rememberScrollState()
 
     Column(
-        modifier =
-            modifier
-                .padding(4.dp)
-                .verticalScroll(scrollState),
+        modifier = modifier.verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column {
+        Column(
+            modifier = Modifier.padding(8.dp, 8.dp, 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Text(
                 text = stringResource(R.string.title),
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.headlineLarge,
+                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
             )
 
             Text(
                 text = stringResource(R.string.sub_title),
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.titleSmall,
-                fontStyle = FontStyle.Italic,
+                style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
             )
         }
 
-        DoughRow(
-            weightLabel = stringResource(R.string.weight_normal),
-            weight = calculatorState.normalWeight,
-            amount = calculatorState.normalAmount,
-            onAmountChange = { viewModel.setNormalAmount(it) },
-        )
-
-        DoughRow(
-            weightLabel = stringResource(R.string.weight_big),
-            weight = calculatorState.bigWeight,
-            amount = calculatorState.bigAmount,
-            onAmountChange = { viewModel.setBigAmount(it) },
-        )
-
-        DoughRow(
-            weightLabel = stringResource(R.string.weight_sheet),
-            weight = calculatorState.sheetWeight,
-            amount = calculatorState.sheetAmount,
-            onAmountChange = { viewModel.setSheetAmount(it) },
-        )
-
-        List(calculatorState.doughRows.size) { index ->
-            DoughRow(
-                weightLabel = "other",
-                weight = calculatorState.doughRows[index].weight,
-                amount = calculatorState.doughRows[index].amount,
-                onWeightChange = {
-                    viewModel.setWeight(index, it)
-                },
-                onAmountChange = {
-                    viewModel.setAmount(index, it)
-                },
-                onDelete = {
-                    viewModel.removeDoughRow(index)
-                },
-            )
-        }
-
-        OutlinedIconButton(
-            onClick = {
-                viewModel.addDoughRow()
-            },
+        Column(
+            modifier = Modifier.padding(16.dp, 0.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(
-                painter = painterResource(R.drawable.add),
-                contentDescription = "",
+            DoughRow(
+                doughName = stringResource(R.string.weight_normal),
+                dough = calculatorState.normalSize,
+                onAmountChange = { viewModel.setNormalAmount(it) },
+            )
+
+            DoughRow(
+                doughName = stringResource(R.string.weight_big),
+                dough = calculatorState.bigSize,
+                onAmountChange = { viewModel.setBigAmount(it) },
+            )
+
+            DoughRow(
+                doughName = stringResource(R.string.weight_small_sheet),
+                dough = calculatorState.smallSheetSize,
+                onAmountChange = { viewModel.setSmallSheetAmount(it) },
+            )
+
+            List(calculatorState.doughRows.size) { index ->
+                DoughRow(
+                    doughName = "",
+                    dough = calculatorState.doughRows[index],
+                    onWeightChange = {
+                        viewModel.setWeight(index, it)
+                    },
+                    onAmountChange = {
+                        viewModel.setAmount(index, it)
+                    },
+                    onDelete = {
+                        viewModel.removeDoughRow(index)
+                    },
+                )
+            }
+
+            OutlinedIconButton(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                onClick = {
+                    viewModel.addDoughRow()
+                },
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.add),
+                    contentDescription = "",
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+
+            IngredientsResult(
+                flourWeight = calculatorState.flourWeight,
+                waterWeight = calculatorState.waterWeight,
+                saltWeight = calculatorState.saltWeight,
+                yeastWeight = calculatorState.yearWeight,
+                oilWeight = calculatorState.oilWeight,
+                sugarWeight = calculatorState.sugarWeight,
             )
         }
-
-        HorizontalDivider()
-
-        CalculationResult(
-            flourWeight = calculatorState.flourWeight,
-            waterWeight = calculatorState.waterWeight,
-            saltWeight = calculatorState.saltWeight,
-            yeastWeight = calculatorState.yearWeight,
-            oilWeight = calculatorState.oilWeight,
-            sugarWeight = calculatorState.sugarWeight,
-        )
     }
 }
 
