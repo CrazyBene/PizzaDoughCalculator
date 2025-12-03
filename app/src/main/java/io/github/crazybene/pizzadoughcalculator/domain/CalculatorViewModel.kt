@@ -37,7 +37,7 @@ class CalculatorViewModel : ViewModel() {
     fun addDoughRow() {
         _calculatorState.update { currentState ->
             currentState.copy(
-                doughRows = currentState.doughRows + Dough(0),
+                doughRows = currentState.doughRows + Dough(),
             )
         }
     }
@@ -72,7 +72,7 @@ class CalculatorViewModel : ViewModel() {
 
     fun setWeight(
         index: Int,
-        weight: Int,
+        weight: Int?,
     ) {
         _calculatorState.update { currentState ->
             currentState.copy(
@@ -80,7 +80,7 @@ class CalculatorViewModel : ViewModel() {
                     currentState.doughRows.toMutableList().apply {
                         this[index] =
                             this[index].copy(
-                                weight = max(0, weight),
+                                weight = if (weight != null) max(0, weight) else null,
                             )
                     },
             )

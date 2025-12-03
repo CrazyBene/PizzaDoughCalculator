@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -19,8 +20,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -32,15 +35,18 @@ import io.github.crazybene.pizzadoughcalculator.domain.Dough
 fun DoughRow(
     dough: Dough,
     doughName: String,
-    onWeightChange: ((Int) -> Unit)? = null,
+    onWeightChange: ((Int?) -> Unit)? = null,
     onAmountChange: (Int) -> Unit,
     onDelete: (() -> Unit)? = null,
 ) {
+    val focusManager = LocalFocusManager.current
+
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large)
-            .padding(20.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large)
+                .padding(20.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -51,12 +57,12 @@ fun DoughRow(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         doughName,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                     )
 
                     Text(
                         "${dough.weight} g",
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                 }
             } else {
@@ -69,10 +75,10 @@ fun DoughRow(
                         onClick = onDelete,
                         shape = MaterialTheme.shapes.small,
                         colors =
-                        IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                        ),
+                            IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                            ),
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.delete),
@@ -83,15 +89,19 @@ fun DoughRow(
 
                     OutlinedTextField(
                         modifier = Modifier.weight(1f),
-                        value = dough.weight.toString(),
+                        value = (dough.weight ?: "").toString(),
                         onValueChange = { value ->
-                            onWeightChange?.invoke(value.filter { it.isDigit() }.toIntOrNull() ?: 0)
+                            onWeightChange?.invoke(value.filter { it.isDigit() }.toIntOrNull())
                         },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        textStyle =
-                        MaterialTheme.typography.bodyMedium.copy(
-                            textAlign = TextAlign.End
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Done
                         ),
+                        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+                        textStyle =
+                            MaterialTheme.typography.bodyMedium.copy(
+                                textAlign = TextAlign.End,
+                            ),
                         suffix = {
                             Text(
                                 "g",
@@ -112,10 +122,10 @@ fun DoughRow(
                     onClick = { onAmountChange(dough.amount - 1) },
                     shape = MaterialTheme.shapes.small,
                     colors =
-                    IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    ),
+                        IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        ),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.remove),
@@ -135,10 +145,10 @@ fun DoughRow(
                     onClick = { onAmountChange(dough.amount + 1) },
                     shape = MaterialTheme.shapes.small,
                     colors =
-                    IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
+                        IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.add),

@@ -8,7 +8,7 @@ data class CalculatorState(
     val mixingRatioSettings: MixingRatioSettings = MixingRatioSettings(),
 ) {
     val totalDoughWeight =
-        normalSize.totalDough + bigSize.totalDough + smallSheetSize.totalDough + doughRows.sumOf { it.weight * it.amount }
+        normalSize.totalDough + bigSize.totalDough + smallSheetSize.totalDough + doughRows.sumOf { it.totalDough }
 
     val flourWeight =
         totalDoughWeight / mixingRatioSettings.totalRatio * mixingRatioSettings.flourRatio
