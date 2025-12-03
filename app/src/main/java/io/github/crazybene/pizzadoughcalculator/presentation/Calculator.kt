@@ -3,6 +3,7 @@ package io.github.crazybene.pizzadoughcalculator.presentation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -136,8 +137,10 @@ fun Calculator(
 @Composable
 private fun PreviewCalculator() {
     PizzaDoughCalculatorTheme {
-        Scaffold {
-            Calculator()
+        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+            Calculator(
+                modifier = Modifier.padding(innerPadding),
+            )
         }
     }
 }

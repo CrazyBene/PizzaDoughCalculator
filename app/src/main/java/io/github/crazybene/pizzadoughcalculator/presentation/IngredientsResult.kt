@@ -1,6 +1,6 @@
 package io.github.crazybene.pizzadoughcalculator.presentation
 
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,14 +31,11 @@ fun IngredientsResult(
     oilWeight: Float,
     sugarWeight: Float,
 ) {
-    Box(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.large)
-                .padding(24.dp),
+    ElevatedCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
     ) {
-        Column {
+        Column(modifier = Modifier.padding(24.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("📋", style = MaterialTheme.typography.headlineSmall)
                 Spacer(modifier = Modifier.width(8.dp))
@@ -72,10 +70,13 @@ private fun IngredientRow(
 ) {
     Box(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
-                .padding(16.dp),
+        Modifier
+            .fillMaxWidth()
+            .background(
+                color = MaterialTheme.colorScheme.surface,
+                shape = MaterialTheme.shapes.medium
+            )
+            .padding(16.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
