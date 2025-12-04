@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -50,6 +51,7 @@ fun AdvancedSettings(
     startExpanded: Boolean = false,
 ) {
     var isExpanded by remember { mutableStateOf(startExpanded) }
+    val defaultSettings = MixingRatioSettings()
 
     ElevatedCard(
         modifier = Modifier.fillMaxWidth(),
@@ -86,6 +88,7 @@ fun AdvancedSettings(
                     MixingRatioSetting(
                         name = stringResource(R.string.water_ratio),
                         value = mixingRatioSettings.waterRatio,
+                        defaultValue = defaultSettings.waterRatio,
                         onValueChange = onWaterRatioChange,
                     )
 
@@ -94,12 +97,14 @@ fun AdvancedSettings(
                             modifier = Modifier.weight(1f),
                             name = stringResource(R.string.salt_ratio),
                             value = mixingRatioSettings.saltRatio,
+                            defaultValue = defaultSettings.saltRatio,
                             onValueChange = onSaltRatioChange,
                         )
                         MixingRatioSetting(
                             modifier = Modifier.weight(1f),
                             name = stringResource(R.string.yeast_ratio),
                             value = mixingRatioSettings.yeastRatio,
+                            defaultValue = defaultSettings.yeastRatio,
                             onValueChange = onYeastRatioChange,
                         )
                     }
@@ -108,12 +113,14 @@ fun AdvancedSettings(
                             modifier = Modifier.weight(1f),
                             name = stringResource(R.string.oil_ratio),
                             value = mixingRatioSettings.oilRatio,
+                            defaultValue = defaultSettings.oilRatio,
                             onValueChange = onOilRatioChange,
                         )
                         MixingRatioSetting(
                             modifier = Modifier.weight(1f),
                             name = stringResource(R.string.sugar_ratio),
                             value = mixingRatioSettings.sugarRatio,
+                            defaultValue = defaultSettings.sugarRatio,
                             onValueChange = onSugarRatioChange,
                         )
                     }
@@ -128,11 +135,14 @@ private fun MixingRatioSetting(
     modifier: Modifier = Modifier,
     name: String,
     value: Float,
+    defaultValue: Float,
     onValueChange: (Float) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
     val valueLength = (value * 100).toString().takeLastWhile { it != '.' }.length
     var valueText by remember { mutableStateOf("%.${valueLength}f".format(value * 100)) }
+
+    val isDefault = value == defaultValue
 
     Box(
         modifier =
@@ -141,8 +151,7 @@ private fun MixingRatioSetting(
                 .background(
                     color = MaterialTheme.colorScheme.surface,
                     shape = MaterialTheme.shapes.medium,
-                )
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                ).padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -178,6 +187,27 @@ private fun MixingRatioSetting(
                     Text(
                         text = " %",
                     )
+                },
+                supportingText = {
+                    if (!isDefault) {
+                        Text(text = "Default: ${defaultValue * 100} %")
+                    }
+                },
+                leadingIcon = {
+                    if (!isDefault) {
+                        IconButton(onClick = {
+                            val valueLength =
+                                (defaultValue * 100).toString().takeLastWhile { it != '.' }.length
+                            valueText = "%.${valueLength}f".format(defaultValue * 100)
+
+                            onValueChange(defaultValue)
+                        }) {
+                            Icon(
+                                painter = painterResource(R.drawable.restart_alt),
+                                contentDescription = "Reset to default",
+                            )
+                        }
+                    }
                 },
                 keyboardOptions =
                     KeyboardOptions(
