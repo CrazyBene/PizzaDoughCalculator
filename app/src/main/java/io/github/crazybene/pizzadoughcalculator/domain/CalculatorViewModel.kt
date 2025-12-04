@@ -86,4 +86,59 @@ class CalculatorViewModel : ViewModel() {
             )
         }
     }
+
+    fun setWaterRatio(ratio: Float) {
+        _calculatorState.update { currentState ->
+            currentState.copy(
+                mixingRatioSettings =
+                    currentState.mixingRatioSettings.copy(
+                        waterRatio = ratio,
+                    ),
+            )
+        }
+    }
+
+    fun setSaltRatio(ratio: Float) {
+        _calculatorState.update { currentState ->
+            currentState.copy(
+                mixingRatioSettings =
+                    currentState.mixingRatioSettings.copy(
+                        saltRatio = ratio,
+                    ),
+            )
+        }
+    }
+
+    fun setYeastRatio(ratio: Float) {
+        _calculatorState.update { currentState ->
+            currentState.copy(
+                mixingRatioSettings =
+                    currentState.mixingRatioSettings.copy(
+                        yeastRatio = ratio,
+                    ),
+            )
+        }
+    }
+
+    fun setOilRatio(ratio: Float) {
+        _calculatorState.update { currentState ->
+            currentState.copy(
+                mixingRatioSettings =
+                    currentState.mixingRatioSettings.copy(
+                        oilRatio = ratio,
+                    ),
+            )
+        }
+    }
+
+    fun setSugarRatio(ratio: Float) {
+        _calculatorState.update { currentState ->
+            currentState.copy(
+                mixingRatioSettings =
+                    currentState.mixingRatioSettings.copy(
+                        sugarRatio = ratio,
+                    ),
+            )
+        }
+    }
 }

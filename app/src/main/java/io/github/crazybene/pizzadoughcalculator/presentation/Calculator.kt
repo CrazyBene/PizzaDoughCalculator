@@ -43,13 +43,14 @@ fun Calculator(
     val focusManager = LocalFocusManager.current
 
     Column(
-        modifier = modifier
-            .verticalScroll(scrollState)
-            .pointerInput(Unit) {
-                detectTapGestures(onTap = {
-                    focusManager.clearFocus()
-                })
-            },
+        modifier =
+            modifier
+                .verticalScroll(scrollState)
+                .pointerInput(Unit) {
+                    detectTapGestures(onTap = {
+                        focusManager.clearFocus()
+                    })
+                },
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -117,9 +118,18 @@ fun Calculator(
                 Icon(
                     painter = painterResource(R.drawable.add),
                     contentDescription = "",
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(24.dp),
                 )
             }
+
+            AdvancedSettings(
+                mixingRatioSettings = calculatorState.mixingRatioSettings,
+                onWaterRatioChange = { viewModel.setWaterRatio(it) },
+                onSaltRatioChange = { viewModel.setSaltRatio(it) },
+                onYeastRatioChange = { viewModel.setYeastRatio(it) },
+                onOilRatioChange = { viewModel.setOilRatio(it) },
+                onSugarRatioChange = { viewModel.setSugarRatio(it) },
+            )
 
             IngredientsResult(
                 flourWeight = calculatorState.flourWeight,

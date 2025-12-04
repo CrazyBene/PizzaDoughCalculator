@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">PizzaTeigBerechner</string>
+    <string name="app_name">Pizzateig-Rechner</string>
 
-    <string name="title">Pizza Teig Berechner</string>
+    <string name="title">Pizzateig-Rechner</string>
     <string name="sub_title">(für Samstags)</string>
     <string name="amount">Anzahl</string>
     <string name="weight_normal">Normal</string>
@@ -16,4 +16,10 @@
     <string name="salt">Salz</string>
     <string name="yeast">Hefe</string>
     <string name="sugar">Zucker</string>
+    <string name="advanced_settings_title">Erweiterte Einstellungen</string>
+    <string name="water_ratio">Wasseranteil</string>
+    <string name="salt_ratio">Salzgehalt</string>
+    <string name="yeast_ratio">Hefeanteil</string>
+    <string name="oil_ratio">Ölanteil</string>
+    <string name="sugar_ratio">Zuckergehalt</string>
 </resources>

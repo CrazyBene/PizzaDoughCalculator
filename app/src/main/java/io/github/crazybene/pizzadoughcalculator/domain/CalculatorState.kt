@@ -18,7 +18,8 @@ data class CalculatorState(
         totalDoughWeight / mixingRatioSettings.totalRatio * mixingRatioSettings.saltRatio
     val yearWeight =
         totalDoughWeight / mixingRatioSettings.totalRatio * mixingRatioSettings.yeastRatio
-    val oilWeight = totalDoughWeight / mixingRatioSettings.totalRatio * mixingRatioSettings.oilRatio
+    val oilWeight =
+        totalDoughWeight / mixingRatioSettings.totalRatio * mixingRatioSettings.oilRatio
     val sugarWeight =
         totalDoughWeight / mixingRatioSettings.totalRatio * mixingRatioSettings.sugarRatio
 }

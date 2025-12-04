@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">PizzaDoughCalculator</string>
+    <string name="app_name">Pizza Dough Calculator</string>
 
     <string name="title">Pizza Dough Calculator</string>
     <string name="sub_title">(for Saturdays)</string>
@@ -17,4 +17,11 @@
     <string name="salt">Salt</string>
     <string name="yeast">Yeast</string>
     <string name="sugar">Sugar</string>
+
+    <string name="advanced_settings_title">Advanced Settings</string>
+    <string name="water_ratio">Water ratio</string>
+    <string name="salt_ratio">Salt ratio</string>
+    <string name="yeast_ratio">Yeast ratio</string>
+    <string name="oil_ratio">Oil ratio</string>
+    <string name="sugar_ratio">Sugar ratio</string>
 </resources>
