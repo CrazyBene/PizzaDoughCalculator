@@ -17,6 +17,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -29,12 +33,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.crazybene.pizzadoughcalculator.R
 import io.github.crazybene.pizzadoughcalculator.domain.Dough
+import java.text.NumberFormat
 
 @Composable
 fun DoughRow(
     dough: Dough,
     doughName: String,
-    onWeightChange: ((Int?) -> Unit)? = null,
+    onWeightChange: ((Int) -> Unit)? = null,
     onAmountChange: (Int) -> Unit,
     onDelete: (() -> Unit)? = null,
 ) {
@@ -45,9 +50,10 @@ fun DoughRow(
         shape = MaterialTheme.shapes.large,
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -85,16 +91,29 @@ fun DoughRow(
                         )
                     }
 
+                    var valueText by remember { mutableStateOf(if (dough.weight == 0) "" else dough.weight.toString()) }
+
                     OutlinedTextField(
                         modifier = Modifier.weight(1f),
-                        value = (dough.weight ?: "").toString(),
+                        value = valueText,
                         onValueChange = { value ->
-                            onWeightChange?.invoke(value.filter { it.isDigit() }.toIntOrNull())
+                            if (value.isEmpty()) {
+                                valueText = value
+                                onWeightChange?.invoke(0)
+                            } else {
+                                val nf = NumberFormat.getInstance()
+                                val parsedInt = nf.parse(value)?.toInt()
+                                if (parsedInt != null) {
+                                    valueText = value
+                                    onWeightChange?.invoke(parsedInt)
+                                }
+                            }
                         },
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Number,
-                            imeAction = ImeAction.Done
-                        ),
+                        keyboardOptions =
+                            KeyboardOptions(
+                                keyboardType = KeyboardType.Number,
+                                imeAction = ImeAction.Done,
+                            ),
                         keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                         textStyle =
                             MaterialTheme.typography.bodyMedium.copy(

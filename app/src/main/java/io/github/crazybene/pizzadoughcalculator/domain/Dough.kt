@@ -1,8 +1,8 @@
 package io.github.crazybene.pizzadoughcalculator.domain
 
 data class Dough(
-    val weight: Int? = null,
+    val weight: Int = 0,
     val amount: Int = 0,
 ) {
-    val totalDough = (weight ?: 0) * amount
+    val totalDough = weight * amount
 }
