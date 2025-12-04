@@ -24,6 +24,7 @@ import io.github.crazybene.pizzadoughcalculator.R
 
 @Composable
 fun IngredientsResult(
+    modifier: Modifier = Modifier,
     flourWeight: Float,
     waterWeight: Float,
     saltWeight: Float,
@@ -32,7 +33,7 @@ fun IngredientsResult(
     sugarWeight: Float,
 ) {
     ElevatedCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
     ) {
         Column(modifier = Modifier.padding(24.dp)) {
@@ -51,12 +52,12 @@ fun IngredientsResult(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                IngredientRow("🌾", stringResource(R.string.flour), flourWeight)
-                IngredientRow("💧", stringResource(R.string.water), waterWeight)
-                IngredientRow("🧂", stringResource(R.string.salt), saltWeight)
-                IngredientRow("🦠", stringResource(R.string.yeast), yeastWeight)
-                IngredientRow("🫒", stringResource(R.string.oil), oilWeight)
-                IngredientRow("🍬", stringResource(R.string.sugar), sugarWeight)
+                IngredientRow(emoji = "🌾", name = stringResource(R.string.flour), value = flourWeight)
+                IngredientRow(emoji = "💧", name = stringResource(R.string.water), value = waterWeight)
+                IngredientRow(emoji = "🧂", name = stringResource(R.string.salt), value = saltWeight)
+                IngredientRow(emoji = "🦠", name = stringResource(R.string.yeast), value = yeastWeight)
+                IngredientRow(emoji = "🫒", name = stringResource(R.string.oil), value = oilWeight)
+                IngredientRow(emoji = "🍬", name = stringResource(R.string.sugar), value = sugarWeight)
             }
         }
     }
@@ -64,13 +65,13 @@ fun IngredientsResult(
 
 @Composable
 private fun IngredientRow(
+    modifier: Modifier = Modifier,
     emoji: String,
     name: String,
     value: Float,
 ) {
     Box(
-        modifier =
-        Modifier
+        modifier = modifier
             .fillMaxWidth()
             .background(
                 color = MaterialTheme.colorScheme.surface,
