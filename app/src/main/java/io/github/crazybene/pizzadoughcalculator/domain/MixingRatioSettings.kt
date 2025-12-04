@@ -1,5 +1,8 @@
 package io.github.crazybene.pizzadoughcalculator.domain
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class MixingRatioSettings(
     val flourRatio: Float = 1f,
     val waterRatio: Float = 0.57f,
@@ -8,5 +11,6 @@ data class MixingRatioSettings(
     val oilRatio: Float = 0.03f,
     val sugarRatio: Float = 0.01f,
 ) {
-    val totalRatio = flourRatio + waterRatio + saltRatio + yeastRatio + oilRatio + sugarRatio
+    val totalRatio: Float
+        get() = flourRatio + waterRatio + saltRatio + yeastRatio + oilRatio + sugarRatio
 }

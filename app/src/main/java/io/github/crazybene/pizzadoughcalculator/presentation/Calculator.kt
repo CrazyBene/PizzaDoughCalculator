@@ -26,7 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.crazybene.pizzadoughcalculator.R
 import io.github.crazybene.pizzadoughcalculator.domain.CalculatorViewModel
 import io.github.crazybene.pizzadoughcalculator.ui.theme.PizzaDoughCalculatorTheme
@@ -35,7 +34,7 @@ import io.github.crazybene.pizzadoughcalculator.utils.ThemePreviews
 @Composable
 fun Calculator(
     modifier: Modifier = Modifier,
-    viewModel: CalculatorViewModel = viewModel(),
+    viewModel: CalculatorViewModel,
 ) {
     val calculatorState by viewModel.calculatorState.collectAsState()
 
@@ -148,9 +147,10 @@ fun Calculator(
 private fun PreviewCalculator() {
     PizzaDoughCalculatorTheme {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            Calculator(
-                modifier = Modifier.padding(innerPadding),
-            )
+//            Calculator(
+//                modifier = Modifier.padding(innerPadding),
+//                viewModel = CalculatorViewModel(UserDataRepository()),
+//            )
         }
     }
 }
