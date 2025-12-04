@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -79,76 +79,78 @@ private fun CalculatorContent(
     onOilRatioChange: (Float) -> Unit,
     onSugarRatioChange: (Float) -> Unit,
 ) {
-    val scrollState = rememberScrollState()
     val focusManager = LocalFocusManager.current
 
-    Column(
-        modifier =
-            modifier
-                .verticalScroll(scrollState)
-                .pointerInput(Unit) { detectTapGestures(onTap = { focusManager.clearFocus() }) },
+    LazyColumn(
+        modifier = modifier.pointerInput(Unit) { detectTapGestures(onTap = { focusManager.clearFocus() }) },
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(
-            modifier = Modifier.padding(8.dp, 8.dp, 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = stringResource(R.string.title),
-                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-            )
+        item {
+            Column(
+                modifier = Modifier.padding(8.dp, 8.dp, 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = stringResource(R.string.title),
+                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                )
 
-            Text(
-                text = stringResource(R.string.sub_title),
-                style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
-            )
+                Text(
+                    text = stringResource(R.string.sub_title),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
+                )
+            }
         }
 
         if (isLoading) {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
+            item {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator()
+                }
             }
         } else {
-            Column(
-                modifier = Modifier.padding(16.dp, 0.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
+            item {
                 DoughRow(
                     doughName = stringResource(R.string.weight_normal),
                     dough = calculatorState.normalSize,
                     onAmountChange = onNormalAmountChange,
                 )
+            }
 
+            item {
                 DoughRow(
                     doughName = stringResource(R.string.weight_big),
                     dough = calculatorState.bigSize,
                     onAmountChange = onBigAmountChange,
                 )
+            }
 
+            item {
                 DoughRow(
                     doughName = stringResource(R.string.weight_small_sheet),
                     dough = calculatorState.smallSheetSize,
                     onAmountChange = onSmallSheetAmountChange,
                 )
+            }
 
-                calculatorState.doughRows.forEachIndexed { index, dough ->
-                    DoughRow(
-                        doughName = "",
-                        dough = dough,
-                        onWeightChange = { onDoughWeightChange(index, it) },
-                        onAmountChange = { onDoughAmountChange(index, it) },
-                        onDelete = { onRemoveDoughRow(index) },
-                    )
-                }
+            itemsIndexed(calculatorState.doughRows) { index, dough ->
+                DoughRow(
+                    doughName = "",
+                    dough = dough,
+                    onWeightChange = { onDoughWeightChange(index, it) },
+                    onAmountChange = { onDoughAmountChange(index, it) },
+                    onDelete = { onRemoveDoughRow(index) },
+                )
+            }
 
+            item {
                 OutlinedIconButton(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.large,
@@ -160,7 +162,9 @@ private fun CalculatorContent(
                         modifier = Modifier.size(24.dp),
                     )
                 }
+            }
 
+            item {
                 AdvancedSettings(
                     mixingRatioSettings = calculatorState.mixingRatioSettings,
                     onWaterRatioChange = onWaterRatioChange,
@@ -169,7 +173,9 @@ private fun CalculatorContent(
                     onOilRatioChange = onOilRatioChange,
                     onSugarRatioChange = onSugarRatioChange,
                 )
+            }
 
+            item {
                 IngredientsResult(
                     flourWeight = calculatorState.flourWeight,
                     waterWeight = calculatorState.waterWeight,
