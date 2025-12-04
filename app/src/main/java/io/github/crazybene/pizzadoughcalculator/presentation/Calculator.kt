@@ -2,6 +2,7 @@ package io.github.crazybene.pizzadoughcalculator.presentation
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
@@ -27,6 +29,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.crazybene.pizzadoughcalculator.R
+import io.github.crazybene.pizzadoughcalculator.domain.CalculatorState
 import io.github.crazybene.pizzadoughcalculator.domain.CalculatorViewModel
 import io.github.crazybene.pizzadoughcalculator.ui.theme.PizzaDoughCalculatorTheme
 import io.github.crazybene.pizzadoughcalculator.utils.ThemePreviews
@@ -36,8 +39,46 @@ fun Calculator(
     modifier: Modifier = Modifier,
     viewModel: CalculatorViewModel,
 ) {
+    val isLoading by viewModel.isLoading.collectAsState()
     val calculatorState by viewModel.calculatorState.collectAsState()
 
+    CalculatorContent(
+        modifier = modifier,
+        isLoading = isLoading,
+        calculatorState = calculatorState,
+        onNormalAmountChange = viewModel::setNormalAmount,
+        onBigAmountChange = viewModel::setBigAmount,
+        onSmallSheetAmountChange = viewModel::setSmallSheetAmount,
+        onAddDoughRow = viewModel::addDoughRow,
+        onRemoveDoughRow = viewModel::removeDoughRow,
+        onDoughAmountChange = viewModel::setAmount,
+        onDoughWeightChange = { index, weight -> viewModel.setWeight(index, weight) },
+        onWaterRatioChange = viewModel::setWaterRatio,
+        onSaltRatioChange = viewModel::setSaltRatio,
+        onYeastRatioChange = viewModel::setYeastRatio,
+        onOilRatioChange = viewModel::setOilRatio,
+        onSugarRatioChange = viewModel::setSugarRatio,
+    )
+}
+
+@Composable
+private fun CalculatorContent(
+    modifier: Modifier = Modifier,
+    isLoading: Boolean,
+    calculatorState: CalculatorState,
+    onNormalAmountChange: (Int) -> Unit,
+    onBigAmountChange: (Int) -> Unit,
+    onSmallSheetAmountChange: (Int) -> Unit,
+    onAddDoughRow: () -> Unit,
+    onRemoveDoughRow: (Int) -> Unit,
+    onDoughAmountChange: (Int, Int) -> Unit,
+    onDoughWeightChange: (Int, Int) -> Unit,
+    onWaterRatioChange: (Float) -> Unit,
+    onSaltRatioChange: (Float) -> Unit,
+    onYeastRatioChange: (Float) -> Unit,
+    onOilRatioChange: (Float) -> Unit,
+    onSugarRatioChange: (Float) -> Unit,
+) {
     val scrollState = rememberScrollState()
     val focusManager = LocalFocusManager.current
 
@@ -45,11 +86,7 @@ fun Calculator(
         modifier =
             modifier
                 .verticalScroll(scrollState)
-                .pointerInput(Unit) {
-                    detectTapGestures(onTap = {
-                        focusManager.clearFocus()
-                    })
-                },
+                .pointerInput(Unit) { detectTapGestures(onTap = { focusManager.clearFocus() }) },
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -68,76 +105,80 @@ fun Calculator(
             )
         }
 
-        Column(
-            modifier = Modifier.padding(16.dp, 0.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            DoughRow(
-                doughName = stringResource(R.string.weight_normal),
-                dough = calculatorState.normalSize,
-                onAmountChange = { viewModel.setNormalAmount(it) },
-            )
-
-            DoughRow(
-                doughName = stringResource(R.string.weight_big),
-                dough = calculatorState.bigSize,
-                onAmountChange = { viewModel.setBigAmount(it) },
-            )
-
-            DoughRow(
-                doughName = stringResource(R.string.weight_small_sheet),
-                dough = calculatorState.smallSheetSize,
-                onAmountChange = { viewModel.setSmallSheetAmount(it) },
-            )
-
-            List(calculatorState.doughRows.size) { index ->
-                DoughRow(
-                    doughName = "",
-                    dough = calculatorState.doughRows[index],
-                    onWeightChange = {
-                        viewModel.setWeight(index, it)
-                    },
-                    onAmountChange = {
-                        viewModel.setAmount(index, it)
-                    },
-                    onDelete = {
-                        viewModel.removeDoughRow(index)
-                    },
-                )
-            }
-
-            OutlinedIconButton(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                onClick = {
-                    viewModel.addDoughRow()
-                },
+        if (isLoading) {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.add),
-                    contentDescription = "",
-                    modifier = Modifier.size(24.dp),
+                CircularProgressIndicator()
+            }
+        } else {
+            Column(
+                modifier = Modifier.padding(16.dp, 0.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                DoughRow(
+                    doughName = stringResource(R.string.weight_normal),
+                    dough = calculatorState.normalSize,
+                    onAmountChange = onNormalAmountChange,
+                )
+
+                DoughRow(
+                    doughName = stringResource(R.string.weight_big),
+                    dough = calculatorState.bigSize,
+                    onAmountChange = onBigAmountChange,
+                )
+
+                DoughRow(
+                    doughName = stringResource(R.string.weight_small_sheet),
+                    dough = calculatorState.smallSheetSize,
+                    onAmountChange = onSmallSheetAmountChange,
+                )
+
+                calculatorState.doughRows.forEachIndexed { index, dough ->
+                    DoughRow(
+                        doughName = "",
+                        dough = dough,
+                        onWeightChange = { onDoughWeightChange(index, it) },
+                        onAmountChange = { onDoughAmountChange(index, it) },
+                        onDelete = { onRemoveDoughRow(index) },
+                    )
+                }
+
+                OutlinedIconButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    onClick = onAddDoughRow,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.add),
+                        contentDescription = "",
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+
+                AdvancedSettings(
+                    mixingRatioSettings = calculatorState.mixingRatioSettings,
+                    onWaterRatioChange = onWaterRatioChange,
+                    onSaltRatioChange = onSaltRatioChange,
+                    onYeastRatioChange = onYeastRatioChange,
+                    onOilRatioChange = onOilRatioChange,
+                    onSugarRatioChange = onSugarRatioChange,
+                )
+
+                IngredientsResult(
+                    flourWeight = calculatorState.flourWeight,
+                    waterWeight = calculatorState.waterWeight,
+                    saltWeight = calculatorState.saltWeight,
+                    yeastWeight = calculatorState.yearWeight,
+                    oilWeight = calculatorState.oilWeight,
+                    sugarWeight = calculatorState.sugarWeight,
                 )
             }
-
-            AdvancedSettings(
-                mixingRatioSettings = calculatorState.mixingRatioSettings,
-                onWaterRatioChange = { viewModel.setWaterRatio(it) },
-                onSaltRatioChange = { viewModel.setSaltRatio(it) },
-                onYeastRatioChange = { viewModel.setYeastRatio(it) },
-                onOilRatioChange = { viewModel.setOilRatio(it) },
-                onSugarRatioChange = { viewModel.setSugarRatio(it) },
-            )
-
-            IngredientsResult(
-                flourWeight = calculatorState.flourWeight,
-                waterWeight = calculatorState.waterWeight,
-                saltWeight = calculatorState.saltWeight,
-                yeastWeight = calculatorState.yearWeight,
-                oilWeight = calculatorState.oilWeight,
-                sugarWeight = calculatorState.sugarWeight,
-            )
         }
     }
 }
@@ -147,10 +188,23 @@ fun Calculator(
 private fun PreviewCalculator() {
     PizzaDoughCalculatorTheme {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-//            Calculator(
-//                modifier = Modifier.padding(innerPadding),
-//                viewModel = CalculatorViewModel(UserDataRepository()),
-//            )
+            CalculatorContent(
+                modifier = Modifier.padding(innerPadding),
+                isLoading = false,
+                calculatorState = CalculatorState(),
+                onNormalAmountChange = {},
+                onBigAmountChange = {},
+                onSmallSheetAmountChange = {},
+                onAddDoughRow = {},
+                onRemoveDoughRow = {},
+                onDoughAmountChange = { _, _ -> },
+                onDoughWeightChange = { _, _ -> },
+                onWaterRatioChange = {},
+                onSaltRatioChange = {},
+                onYeastRatioChange = {},
+                onOilRatioChange = {},
+                onSugarRatioChange = {},
+            )
         }
     }
 }
