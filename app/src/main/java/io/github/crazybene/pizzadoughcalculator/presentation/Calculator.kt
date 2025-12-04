@@ -82,7 +82,7 @@ private fun CalculatorContent(
     val focusManager = LocalFocusManager.current
 
     LazyColumn(
-        modifier = modifier.pointerInput(Unit) { detectTapGestures(onTap = { focusManager.clearFocus() }) },
+        modifier = modifier.pointerInput(Unit) { detectTapGestures(onTap = { focusManager.clearFocus() }) }.padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

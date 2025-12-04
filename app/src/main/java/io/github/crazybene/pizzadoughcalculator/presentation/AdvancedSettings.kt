@@ -190,7 +190,8 @@ private fun MixingRatioSetting(
                 },
                 supportingText = {
                     if (!isDefault) {
-                        Text(text = "Default: ${defaultValue * 100} %")
+                        val formattedDefault = NumberFormat.getInstance().format(defaultValue * 100)
+                        Text(text = stringResource(R.string.default_ratio_hint, formattedDefault))
                     }
                 },
                 leadingIcon = {
@@ -223,12 +224,12 @@ private fun MixingRatioSetting(
     }
 }
 
-@Preview
+@Preview(showBackground = true, locale = "de")
 @Composable
 private fun AdvancedSettingsPreview() {
     PizzaDoughCalculatorTheme {
         AdvancedSettings(
-            mixingRatioSettings = MixingRatioSettings(),
+            mixingRatioSettings = MixingRatioSettings(waterRatio = 0.60f),
             onWaterRatioChange = {},
             onSaltRatioChange = {},
             onYeastRatioChange = {},
