@@ -25,4 +25,5 @@
     <string name="oil_ratio">Oil ratio</string>
     <string name="sugar_ratio">Sugar ratio</string>
     <string name="default_ratio_hint">Default: %1$s %%</string>
+    <string name="total_weight">Total weight</string>
 </resources>
