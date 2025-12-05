@@ -33,6 +33,7 @@ import io.github.crazybene.pizzadoughcalculator.domain.CalculatorState
 import io.github.crazybene.pizzadoughcalculator.domain.CalculatorViewModel
 import io.github.crazybene.pizzadoughcalculator.ui.theme.PizzaDoughCalculatorTheme
 import io.github.crazybene.pizzadoughcalculator.utils.ThemePreviews
+import java.math.BigDecimal
 
 @Composable
 fun Calculator(
@@ -73,11 +74,11 @@ private fun CalculatorContent(
     onRemoveDoughRow: (Int) -> Unit,
     onDoughAmountChange: (Int, Int) -> Unit,
     onDoughWeightChange: (Int, Int) -> Unit,
-    onWaterRatioChange: (Float) -> Unit,
-    onSaltRatioChange: (Float) -> Unit,
-    onYeastRatioChange: (Float) -> Unit,
-    onOilRatioChange: (Float) -> Unit,
-    onSugarRatioChange: (Float) -> Unit,
+    onWaterRatioChange: (BigDecimal) -> Unit,
+    onSaltRatioChange: (BigDecimal) -> Unit,
+    onYeastRatioChange: (BigDecimal) -> Unit,
+    onOilRatioChange: (BigDecimal) -> Unit,
+    onSugarRatioChange: (BigDecimal) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
 
@@ -177,12 +178,12 @@ private fun CalculatorContent(
 
             item {
                 IngredientsResult(
-                    flourWeight = calculatorState.flourWeight,
-                    waterWeight = calculatorState.waterWeight,
-                    saltWeight = calculatorState.saltWeight,
-                    yeastWeight = calculatorState.yearWeight,
-                    oilWeight = calculatorState.oilWeight,
-                    sugarWeight = calculatorState.sugarWeight,
+                    flourWeight = calculatorState.flourWeight.toFloat(),
+                    waterWeight = calculatorState.waterWeight.toFloat(),
+                    saltWeight = calculatorState.saltWeight.toFloat(),
+                    yeastWeight = calculatorState.yearWeight.toFloat(),
+                    oilWeight = calculatorState.oilWeight.toFloat(),
+                    sugarWeight = calculatorState.sugarWeight.toFloat(),
                 )
             }
         }

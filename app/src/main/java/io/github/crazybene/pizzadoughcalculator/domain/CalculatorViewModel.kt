@@ -5,13 +5,11 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.github.crazybene.pizzadoughcalculator.data.CalculatorStateRepository
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.math.BigDecimal
 import kotlin.math.max
 
 class CalculatorViewModel(
@@ -21,17 +19,9 @@ class CalculatorViewModel(
     val isLoading = _isLoading.asStateFlow()
 
     private val _calculatorState = MutableStateFlow(CalculatorState())
-    val calculatorState =
-        _calculatorState
-            .onStart {
-                loadData()
-            }.stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(5000L),
-                CalculatorState(),
-            )
+    val calculatorState = _calculatorState.asStateFlow()
 
-    private fun loadData() {
+    init {
         viewModelScope.launch {
             val savedState = calculatorStateRepository.calculatorState.first()
             _calculatorState.value = savedState
@@ -100,35 +90,35 @@ class CalculatorViewModel(
         saveData()
     }
 
-    fun setWaterRatio(ratio: Float) {
+    fun setWaterRatio(ratio: BigDecimal) {
         _calculatorState.update {
             it.copy(mixingRatioSettings = it.mixingRatioSettings.copy(waterRatio = ratio))
         }
         saveData()
     }
 
-    fun setSaltRatio(ratio: Float) {
+    fun setSaltRatio(ratio: BigDecimal) {
         _calculatorState.update {
             it.copy(mixingRatioSettings = it.mixingRatioSettings.copy(saltRatio = ratio))
         }
         saveData()
     }
 
-    fun setYeastRatio(ratio: Float) {
+    fun setYeastRatio(ratio: BigDecimal) {
         _calculatorState.update {
             it.copy(mixingRatioSettings = it.mixingRatioSettings.copy(yeastRatio = ratio))
         }
         saveData()
     }
 
-    fun setOilRatio(ratio: Float) {
+    fun setOilRatio(ratio: BigDecimal) {
         _calculatorState.update {
             it.copy(mixingRatioSettings = it.mixingRatioSettings.copy(oilRatio = ratio))
         }
         saveData()
     }
 
-    fun setSugarRatio(ratio: Float) {
+    fun setSugarRatio(ratio: BigDecimal) {
         _calculatorState.update {
             it.copy(mixingRatioSettings = it.mixingRatioSettings.copy(sugarRatio = ratio))
         }

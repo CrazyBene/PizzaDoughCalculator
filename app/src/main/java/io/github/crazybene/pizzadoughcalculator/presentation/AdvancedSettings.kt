@@ -38,16 +38,19 @@ import androidx.compose.ui.unit.dp
 import io.github.crazybene.pizzadoughcalculator.R
 import io.github.crazybene.pizzadoughcalculator.domain.MixingRatioSettings
 import io.github.crazybene.pizzadoughcalculator.ui.theme.PizzaDoughCalculatorTheme
+import java.math.BigDecimal
+import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
+import java.text.ParseException
 
 @Composable
 fun AdvancedSettings(
     mixingRatioSettings: MixingRatioSettings,
-    onWaterRatioChange: (Float) -> Unit,
-    onSaltRatioChange: (Float) -> Unit,
-    onYeastRatioChange: (Float) -> Unit,
-    onOilRatioChange: (Float) -> Unit,
-    onSugarRatioChange: (Float) -> Unit,
+    onWaterRatioChange: (BigDecimal) -> Unit,
+    onSaltRatioChange: (BigDecimal) -> Unit,
+    onYeastRatioChange: (BigDecimal) -> Unit,
+    onOilRatioChange: (BigDecimal) -> Unit,
+    onSugarRatioChange: (BigDecimal) -> Unit,
     startExpanded: Boolean = false,
 ) {
     var isExpanded by remember { mutableStateOf(startExpanded) }
@@ -134,15 +137,17 @@ fun AdvancedSettings(
 private fun MixingRatioSetting(
     modifier: Modifier = Modifier,
     name: String,
-    value: Float,
-    defaultValue: Float,
-    onValueChange: (Float) -> Unit,
+    value: BigDecimal,
+    defaultValue: BigDecimal,
+    onValueChange: (BigDecimal) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
-    val valueLength = (value * 100).toString().takeLastWhile { it != '.' }.length
-    var valueText by remember { mutableStateOf("%.${valueLength}f".format(value * 100)) }
+    val numberFormat = remember { NumberFormat.getInstance() }
 
-    val isDefault = value == defaultValue
+    val valueAsPercent = value.multiply(BigDecimal(100))
+    var valueText by remember { mutableStateOf(numberFormat.format(valueAsPercent)) }
+
+    val isDefault = value.compareTo(defaultValue) == 0
 
     Box(
         modifier =
@@ -166,16 +171,18 @@ private fun MixingRatioSetting(
             OutlinedTextField(
                 modifier = Modifier.fillMaxWidth(),
                 value = valueText,
-                onValueChange = { value ->
-                    if (value.isEmpty()) {
-                        valueText = value
-                        onValueChange(0f)
+                onValueChange = { newText ->
+                    if (newText.isEmpty()) {
+                        valueText = newText
+                        onValueChange(BigDecimal.ZERO)
                     } else {
-                        val nf = NumberFormat.getInstance()
-                        val parsedFloat = nf.parse(value)?.toFloat()
-                        if (parsedFloat != null) {
-                            valueText = value
-                            onValueChange(parsedFloat / 100)
+                        val sep = DecimalFormatSymbols.getInstance().decimalSeparator
+                        val regex = Regex("^\\d*(?:${sep}\\d*)?$")
+                        if (regex.matches(newText)) {
+                            val nf = NumberFormat.getInstance()
+                            val newBigDecimal = BigDecimal(nf.parse(newText)!!.toFloat().toString())
+                            valueText = newText
+                            onValueChange(newBigDecimal.divide(BigDecimal(100)))
                         }
                     }
                 },
@@ -190,17 +197,18 @@ private fun MixingRatioSetting(
                 },
                 supportingText = {
                     if (!isDefault) {
-                        val formattedDefault = NumberFormat.getInstance().format(defaultValue * 100)
-                        Text(text = stringResource(R.string.default_ratio_hint, formattedDefault))
+                        val formattedDefault =
+                            numberFormat.format(defaultValue.multiply(BigDecimal(100)))
+                        Text(
+                            text = stringResource(R.string.default_ratio_hint, formattedDefault),
+                            maxLines = 1,
+                        )
                     }
                 },
                 leadingIcon = {
                     if (!isDefault) {
                         IconButton(onClick = {
-                            val valueLength =
-                                (defaultValue * 100).toString().takeLastWhile { it != '.' }.length
-                            valueText = "%.${valueLength}f".format(defaultValue * 100)
-
+                            valueText = numberFormat.format(defaultValue.multiply(BigDecimal(100)))
                             onValueChange(defaultValue)
                         }) {
                             Icon(
@@ -229,7 +237,7 @@ private fun MixingRatioSetting(
 private fun AdvancedSettingsPreview() {
     PizzaDoughCalculatorTheme {
         AdvancedSettings(
-            mixingRatioSettings = MixingRatioSettings(waterRatio = 0.60f),
+            mixingRatioSettings = MixingRatioSettings(),
             onWaterRatioChange = {},
             onSaltRatioChange = {},
             onYeastRatioChange = {},
