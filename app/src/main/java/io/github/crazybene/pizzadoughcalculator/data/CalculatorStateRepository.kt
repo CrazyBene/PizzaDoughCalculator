@@ -29,7 +29,7 @@ class CalculatorStateRepository(
     }
 }
 
-private object CalculatorStateSerializer : Serializer<CalculatorState> {
+internal object CalculatorStateSerializer : Serializer<CalculatorState> {
     override val defaultValue: CalculatorState = CalculatorState()
 
     private val json = Json { encodeDefaults = true }
