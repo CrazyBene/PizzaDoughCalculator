@@ -24,4 +24,5 @@
     <string name="sugar_ratio">Zuckeranteil</string>
     <string name="default_ratio_hint">Standard: %1$s %%</string>
     <string name="total_weight">Gesamtgewicht</string>
+    <string name="delete_dough_row">Teig löschen</string>
 </resources>

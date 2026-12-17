@@ -65,7 +65,7 @@ fun Calculator(
 }
 
 @Composable
-private fun CalculatorContent(
+internal fun CalculatorContent(
     modifier: Modifier = Modifier,
     isLoading: Boolean,
     calculatorState: CalculatorState,

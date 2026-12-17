@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -87,12 +88,14 @@ fun DoughRow(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.delete),
-                            contentDescription = "Decrease amount",
+                            contentDescription = stringResource(R.string.delete_dough_row),
                             modifier = Modifier.size(24.dp),
                         )
                     }
 
-                    var valueText by remember { mutableStateOf(if (dough.weight == 0) "" else dough.weight.toString()) }
+                    var valueText by remember(dough.weight) {
+                        mutableStateOf(if (dough.weight == 0) "" else dough.weight.toString())
+                    }
 
                     OutlinedTextField(
                         modifier = Modifier.weight(1f),
