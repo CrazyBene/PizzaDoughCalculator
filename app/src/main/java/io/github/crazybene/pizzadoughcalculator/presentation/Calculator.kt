@@ -175,7 +175,7 @@ internal fun CalculatorContent(
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            text = stringResource(R.string.weight_in_grams, calculatorState.totalDoughWeight.toInt().toString()),
+                            text = stringResource(R.string.weight_in_grams, calculatorState.totalDoughWeight.toPlainString()),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                         )

@@ -18,9 +18,25 @@ class CalculatorStateTest {
 
     @Test
     fun `dough total is weight times amount`() {
-        assertEquals(0, Dough().totalDough)
-        assertEquals(0, Dough(weight = 180, amount = 0).totalDough)
-        assertEquals(540, Dough(weight = 180, amount = 3).totalDough)
+        assertEquals(0L, Dough().totalDough)
+        assertEquals(0L, Dough(weight = 180, amount = 0).totalDough)
+        assertEquals(540L, Dough(weight = 180, amount = 3).totalDough)
+    }
+
+    @Test
+    fun `dough total does not overflow`() {
+        assertEquals(2_999_970_000L, Dough(weight = 99_999, amount = 30_000).totalDough)
+    }
+
+    @Test
+    fun `total weight does not overflow`() {
+        val state =
+            CalculatorState(
+                normalSize = Dough(weight = 180, amount = Int.MAX_VALUE),
+                doughRows = listOf(Dough(weight = 99_999, amount = 30_000)),
+            )
+
+        assertGrams("389547026460", state.totalDoughWeight)
     }
 
     @Test

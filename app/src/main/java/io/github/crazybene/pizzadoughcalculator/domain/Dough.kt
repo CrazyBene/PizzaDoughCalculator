@@ -7,6 +7,6 @@ data class Dough(
     val weight: Int = 0,
     val amount: Int = 0,
 ) {
-    val totalDough: Int
-        get() = weight * amount
+    val totalDough: Long
+        get() = weight.toLong() * amount
 }
