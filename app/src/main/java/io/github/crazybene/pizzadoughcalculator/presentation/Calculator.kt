@@ -175,7 +175,7 @@ internal fun CalculatorContent(
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            text = "${calculatorState.totalDoughWeight.toInt()} g",
+                            text = stringResource(R.string.weight_in_grams, calculatorState.totalDoughWeight.toInt().toString()),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -191,7 +191,7 @@ internal fun CalculatorContent(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.add),
-                        contentDescription = "",
+                        contentDescription = stringResource(R.string.add_dough_row),
                         modifier = Modifier.size(24.dp),
                     )
                 }

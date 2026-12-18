@@ -77,7 +77,7 @@ fun AdvancedSettings(
                 )
                 Icon(
                     painter = painterResource(R.drawable.keyboard_arrow_down),
-                    contentDescription = "Expand or collapse advanced settings",
+                    contentDescription = stringResource(R.string.expand_advanced_settings),
                     modifier = Modifier.rotate(rotationAngle),
                 )
             }
@@ -183,7 +183,7 @@ private fun MixingRatioSetting(
                     ),
                 suffix = {
                     Text(
-                        text = " %",
+                        text = stringResource(R.string.percent_unit),
                     )
                 },
                 supportingText = {
@@ -204,7 +204,7 @@ private fun MixingRatioSetting(
                         }) {
                             Icon(
                                 painter = painterResource(R.drawable.restart_alt),
-                                contentDescription = "Reset to default",
+                                contentDescription = stringResource(R.string.reset_to_default),
                             )
                         }
                     }

@@ -1,30 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- General -->
     <string name="app_name">Pizza Dough Calculator</string>
-
     <string name="title">Pizza Dough Calculator</string>
     <string name="sub_title">(for Saturdays)</string>
+
+    <!-- Units (same in all languages) -->
     <string name="gram_unit" translatable="false">g</string>
+    <string name="weight_in_grams" translatable="false">%1$s g</string>
+    <string name="percent_unit" translatable="false">" %"</string>
+
+    <!-- Dough rows -->
     <string name="amount">Amount</string>
     <string name="weight_normal">Normal</string>
     <string name="weight_big">Big/Bigger Crust</string>
     <string name="weight_small_sheet">Sheet (2/3)</string>
     <string name="weight_sheet">Whole Sheet</string>
+    <string name="decrease_amount">Decrease amount</string>
+    <string name="increase_amount">Increase amount</string>
+    <string name="add_dough_row">Add dough</string>
+    <string name="delete_dough_row">Delete dough</string>
+    <string name="total_weight">Total weight</string>
 
-    <string name="ingredients_title">Ingredients</string>
-    <string name="flour">Flour</string>
-    <string name="water">Water</string>
-    <string name="oil">Oil</string>
-    <string name="salt">Salt</string>
-    <string name="yeast">Yeast</string>
-    <string name="sugar">Sugar</string>
-
+    <!-- Advanced settings -->
     <string name="advanced_settings_title">Advanced Settings</string>
+    <string name="expand_advanced_settings">Expand or collapse advanced settings</string>
     <string name="water_ratio">Water ratio</string>
     <string name="salt_ratio">Salt ratio</string>
     <string name="yeast_ratio">Yeast ratio</string>
     <string name="oil_ratio">Oil ratio</string>
     <string name="sugar_ratio">Sugar ratio</string>
     <string name="default_ratio_hint">Default: %1$s %%</string>
-    <string name="total_weight">Total weight</string>
-    <string name="delete_dough_row">Delete dough</string>
+    <string name="reset_to_default">Reset to default</string>
+
+    <!-- Ingredients -->
+    <string name="ingredients_title">Ingredients</string>
+    <string name="flour">Flour</string>
+    <string name="water">Water</string>
+    <string name="salt">Salt</string>
+    <string name="yeast">Yeast</string>
+    <string name="oil">Oil</string>
+    <string name="sugar">Sugar</string>
 </resources>

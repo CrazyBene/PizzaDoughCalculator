@@ -94,13 +94,14 @@ private fun IngredientRow(
             }
 
             Text(
-                "${
+                stringResource(
+                    R.string.weight_in_grams,
                     when {
                         value < 10 -> "%.2f".format(value)
                         value < 100 -> "%.1f".format(value)
                         else -> "%.0f".format(value)
-                    }
-                } g",
+                    },
+                ),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
             )
         }

@@ -67,7 +67,7 @@ fun DoughRow(
                     )
 
                     Text(
-                        "${dough.weight} g",
+                        stringResource(R.string.weight_in_grams, dough.weight.toString()),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -125,7 +125,7 @@ fun DoughRow(
                             ),
                         suffix = {
                             Text(
-                                "g",
+                                stringResource(R.string.gram_unit),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         },
@@ -150,7 +150,7 @@ fun DoughRow(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.remove),
-                        contentDescription = "Decrease amount",
+                        contentDescription = stringResource(R.string.decrease_amount),
                         modifier = Modifier.size(24.dp),
                     )
                 }
@@ -173,7 +173,7 @@ fun DoughRow(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.add),
-                        contentDescription = "Increase amount",
+                        contentDescription = stringResource(R.string.increase_amount),
                         modifier = Modifier.size(24.dp),
                     )
                 }
