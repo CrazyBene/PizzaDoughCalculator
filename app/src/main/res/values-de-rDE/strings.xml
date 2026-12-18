@@ -6,11 +6,9 @@
     <string name="sub_title">(für Samstags)</string>
 
     <!-- Dough rows -->
-    <string name="amount">Anzahl</string>
     <string name="weight_normal">Normal</string>
     <string name="weight_big">Groß/Dicker Rand</string>
     <string name="weight_small_sheet">Blech (2/3)</string>
-    <string name="weight_sheet">Ganzes Blech</string>
     <string name="decrease_amount">Anzahl verringern</string>
     <string name="increase_amount">Anzahl erhöhen</string>
     <string name="add_dough_row">Teig hinzufügen</string>
