@@ -40,7 +40,6 @@ import io.github.crazybene.pizzadoughcalculator.domain.MixingRatioSettings
 import io.github.crazybene.pizzadoughcalculator.ui.theme.PizzaDoughCalculatorTheme
 import java.math.BigDecimal
 import java.text.DecimalFormatSymbols
-import java.text.NumberFormat
 
 @Composable
 fun AdvancedSettings(
@@ -141,10 +140,7 @@ private fun MixingRatioSetting(
     onValueChange: (BigDecimal) -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
-    val numberFormat = remember { NumberFormat.getInstance() }
-
-    val valueAsPercent = value.multiply(BigDecimal(100))
-    var valueText by remember { mutableStateOf(numberFormat.format(valueAsPercent)) }
+    var valueText by remember { mutableStateOf(formatPercentInput(value)) }
 
     val isDefault = value.compareTo(defaultValue) == 0
 
@@ -188,10 +184,8 @@ private fun MixingRatioSetting(
                 },
                 supportingText = {
                     if (!isDefault) {
-                        val formattedDefault =
-                            numberFormat.format(defaultValue.multiply(BigDecimal(100)))
                         Text(
-                            text = stringResource(R.string.default_ratio_hint, formattedDefault),
+                            text = stringResource(R.string.default_ratio_hint, formatPercentInput(defaultValue)),
                             maxLines = 1,
                         )
                     }
@@ -199,7 +193,7 @@ private fun MixingRatioSetting(
                 leadingIcon = {
                     if (!isDefault) {
                         IconButton(onClick = {
-                            valueText = numberFormat.format(defaultValue.multiply(BigDecimal(100)))
+                            valueText = formatPercentInput(defaultValue)
                             onValueChange(defaultValue)
                         }) {
                             Icon(

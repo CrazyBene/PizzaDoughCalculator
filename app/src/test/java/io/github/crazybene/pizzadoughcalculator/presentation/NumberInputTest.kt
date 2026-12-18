@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.math.BigDecimal
+import java.util.Locale
 
 class NumberInputTest {
     @Test
@@ -62,6 +63,37 @@ class NumberInputTest {
         assertNull(parsePercentInput("1e3", '.'))
         assertNull(parsePercentInput("5,5,5", ','))
         assertNull(parsePercentInput("abc", ','))
+    }
+
+    @Test
+    fun `formats ratios as percentages in the locale`() {
+        assertEquals("0,76", formatPercentInput(BigDecimal("0.0076"), Locale.GERMANY))
+        assertEquals("0.76", formatPercentInput(BigDecimal("0.0076"), Locale.US))
+        assertEquals("57", formatPercentInput(BigDecimal("0.57"), Locale.GERMANY))
+        assertEquals("0", formatPercentInput(BigDecimal.ZERO, Locale.GERMANY))
+    }
+
+    @Test
+    fun `formatted ratios have no grouping separators`() {
+        assertEquals("1234", formatPercentInput(BigDecimal("12.34"), Locale.GERMANY))
+        assertEquals("1234", formatPercentInput(BigDecimal("12.34"), Locale.US))
+    }
+
+    @Test
+    fun `formatted ratios are rounded to two decimals`() {
+        assertEquals("1,24", formatPercentInput(BigDecimal("0.012356"), Locale.GERMANY))
+        assertEquals("1,25", formatPercentInput(BigDecimal("0.01245"), Locale.GERMANY))
+    }
+
+    @Test
+    fun `formatted ratios can be parsed back`() {
+        val ratios = listOf("0", "0.0076", "0.57", "0.02", "1", "12.34", "999.99")
+        for ((locale, separator) in listOf(Locale.GERMANY to ',', Locale.US to '.')) {
+            for (ratio in ratios) {
+                val text = formatPercentInput(BigDecimal(ratio), locale)
+                assertRatio(ratio, parsePercentInput(text, separator))
+            }
+        }
     }
 
     @Test
