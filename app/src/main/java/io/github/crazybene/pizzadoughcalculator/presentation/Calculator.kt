@@ -213,7 +213,7 @@ internal fun CalculatorContent(
                     flourWeight = calculatorState.flourWeight.toFloat(),
                     waterWeight = calculatorState.waterWeight.toFloat(),
                     saltWeight = calculatorState.saltWeight.toFloat(),
-                    yeastWeight = calculatorState.yearWeight.toFloat(),
+                    yeastWeight = calculatorState.yeastWeight.toFloat(),
                     oilWeight = calculatorState.oilWeight.toFloat(),
                     sugarWeight = calculatorState.sugarWeight.toFloat(),
                 )

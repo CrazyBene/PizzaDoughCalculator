@@ -29,7 +29,7 @@ data class CalculatorState(
     val saltWeight: BigDecimal
         get() = calculateWeight(mixingRatioSettings.saltRatio)
 
-    val yearWeight: BigDecimal
+    val yeastWeight: BigDecimal
         get() = calculateWeight(mixingRatioSettings.yeastRatio)
 
     val oilWeight: BigDecimal

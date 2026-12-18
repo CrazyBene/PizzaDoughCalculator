@@ -42,7 +42,7 @@ class CalculatorStateTest {
         assertGrams("0", state.flourWeight)
         assertGrams("0", state.waterWeight)
         assertGrams("0", state.saltWeight)
-        assertGrams("0", state.yearWeight)
+        assertGrams("0", state.yeastWeight)
         assertGrams("0", state.oilWeight)
         assertGrams("0", state.sugarWeight)
     }
@@ -67,7 +67,7 @@ class CalculatorStateTest {
         assertGrams("1019.79", mixedState.flourWeight)
         assertGrams("581.28", mixedState.waterWeight)
         assertGrams("20.40", mixedState.saltWeight)
-        assertGrams("7.75", mixedState.yearWeight)
+        assertGrams("7.75", mixedState.yeastWeight)
         assertGrams("30.59", mixedState.oilWeight)
         assertGrams("10.20", mixedState.sugarWeight)
     }
@@ -79,7 +79,7 @@ class CalculatorStateTest {
         assertGrams("610.65", state.flourWeight)
         assertGrams("348.07", state.waterWeight)
         assertGrams("12.21", state.saltWeight)
-        assertGrams("4.64", state.yearWeight)
+        assertGrams("4.64", state.yeastWeight)
         assertGrams("18.32", state.oilWeight)
         assertGrams("6.11", state.sugarWeight)
     }
@@ -88,7 +88,7 @@ class CalculatorStateTest {
     fun `ingredient weights add up to the total dough weight`() {
         val sum =
             with(mixedState) {
-                flourWeight + waterWeight + saltWeight + yearWeight + oilWeight + sugarWeight
+                flourWeight + waterWeight + saltWeight + yeastWeight + oilWeight + sugarWeight
             }
 
         assertGrams("1670", sum)
@@ -101,7 +101,7 @@ class CalculatorStateTest {
 
         assertGrams(flour * ratios.waterRatio, mixedState.waterWeight)
         assertGrams(flour * ratios.saltRatio, mixedState.saltWeight)
-        assertGrams(flour * ratios.yeastRatio, mixedState.yearWeight)
+        assertGrams(flour * ratios.yeastRatio, mixedState.yeastWeight)
     }
 
     @Test
@@ -120,7 +120,7 @@ class CalculatorStateTest {
         assertGrams("596.09", state.flourWeight)
         assertGrams("387.46", state.waterWeight)
         assertGrams("11.92", state.saltWeight)
-        assertGrams("4.53", state.yearWeight)
+        assertGrams("4.53", state.yeastWeight)
         assertGrams("0", state.oilWeight)
         assertGrams("0", state.sugarWeight)
     }
