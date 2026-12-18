@@ -41,7 +41,6 @@ import io.github.crazybene.pizzadoughcalculator.ui.theme.PizzaDoughCalculatorThe
 import java.math.BigDecimal
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
-import java.text.ParseException
 
 @Composable
 fun AdvancedSettings(
@@ -172,18 +171,10 @@ private fun MixingRatioSetting(
                 modifier = Modifier.fillMaxWidth(),
                 value = valueText,
                 onValueChange = { newText ->
-                    if (newText.isEmpty()) {
+                    val ratio = parsePercentInput(newText, DecimalFormatSymbols.getInstance().decimalSeparator)
+                    if (ratio != null) {
                         valueText = newText
-                        onValueChange(BigDecimal.ZERO)
-                    } else {
-                        val sep = DecimalFormatSymbols.getInstance().decimalSeparator
-                        val regex = Regex("^\\d*(?:${sep}\\d*)?$")
-                        if (regex.matches(newText)) {
-                            val nf = NumberFormat.getInstance()
-                            val newBigDecimal = BigDecimal(nf.parse(newText)!!.toFloat().toString())
-                            valueText = newText
-                            onValueChange(newBigDecimal.divide(BigDecimal(100)))
-                        }
+                        onValueChange(ratio)
                     }
                 },
                 textStyle =
@@ -230,6 +221,23 @@ private fun MixingRatioSetting(
             )
         }
     }
+}
+
+/**
+ * Parses what the user typed into a ratio field (a percentage) into a ratio, e.g. "0,76" -> 0.0076.
+ * Returns null for input that isn't a number with at most two decimals, so the keystroke is ignored.
+ * Empty input and a lone separator count as 0, so the field can be cleared and retyped.
+ */
+internal fun parsePercentInput(
+    text: String,
+    decimalSeparator: Char,
+): BigDecimal? {
+    val separator = Regex.escape(decimalSeparator.toString())
+    if (!Regex("""\d*(?:$separator\d{0,2})?""").matches(text)) return null
+
+    val digits = text.replace(decimalSeparator, '.')
+    if (digits.isEmpty() || digits == ".") return BigDecimal.ZERO
+    return BigDecimal(digits).movePointLeft(2)
 }
 
 @Preview(showBackground = true, locale = "de")
