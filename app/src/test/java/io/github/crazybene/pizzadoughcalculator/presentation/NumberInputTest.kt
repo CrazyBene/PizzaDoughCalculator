@@ -5,7 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import java.math.BigDecimal
 
-class AdvancedSettingsTest {
+class NumberInputTest {
     @Test
     fun `parses percentages into exact ratios`() {
         assertRatio("0.0076", parsePercentInput("0,76", ','))
@@ -62,6 +62,37 @@ class AdvancedSettingsTest {
         assertNull(parsePercentInput("1e3", '.'))
         assertNull(parsePercentInput("5,5,5", ','))
         assertNull(parsePercentInput("abc", ','))
+    }
+
+    @Test
+    fun `parses whole grams`() {
+        assertEquals(250, parseGramsInput("250"))
+        assertEquals(5, parseGramsInput("5"))
+        assertEquals(250, parseGramsInput("0250"))
+    }
+
+    @Test
+    fun `empty weight is zero`() {
+        assertEquals(0, parseGramsInput(""))
+        assertEquals(0, parseGramsInput("0"))
+    }
+
+    @Test
+    fun `weight allows at most five digits`() {
+        assertEquals(99999, parseGramsInput("99999"))
+        assertNull(parseGramsInput("100000"))
+        assertNull(parseGramsInput("99999999999"))
+    }
+
+    @Test
+    fun `weight rejects anything that isn't digits`() {
+        assertNull(parseGramsInput("3a"))
+        assertNull(parseGramsInput("abc"))
+        assertNull(parseGramsInput(" 5"))
+        assertNull(parseGramsInput("-5"))
+        assertNull(parseGramsInput("1.0"))
+        assertNull(parseGramsInput("1,5"))
+        assertNull(parseGramsInput("2.500"))
     }
 
     private fun assertRatio(

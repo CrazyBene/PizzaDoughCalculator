@@ -34,7 +34,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.crazybene.pizzadoughcalculator.R
 import io.github.crazybene.pizzadoughcalculator.domain.Dough
-import java.text.NumberFormat
 
 @Composable
 fun DoughRow(
@@ -101,16 +100,10 @@ fun DoughRow(
                         modifier = Modifier.weight(1f),
                         value = valueText,
                         onValueChange = { value ->
-                            if (value.isEmpty()) {
+                            val grams = parseGramsInput(value)
+                            if (grams != null) {
                                 valueText = value
-                                onWeightChange(0)
-                            } else {
-                                val nf = NumberFormat.getInstance()
-                                val parsedInt = nf.parse(value)?.toInt()
-                                if (parsedInt != null) {
-                                    valueText = value
-                                    onWeightChange(parsedInt)
-                                }
+                                onWeightChange(grams)
                             }
                         },
                         keyboardOptions =
