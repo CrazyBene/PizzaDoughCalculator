@@ -163,6 +163,48 @@ class CalculatorStateTest {
     }
 
     @Test
+    fun `removing a dough row removes only that row`() {
+        val state = CalculatorState(doughRows = listOf(Dough(100, 1), Dough(200, 2), Dough(300, 3)))
+
+        assertEquals(listOf(Dough(200, 2), Dough(300, 3)), state.removeDoughRow(0).doughRows)
+        assertEquals(listOf(Dough(100, 1), Dough(300, 3)), state.removeDoughRow(1).doughRows)
+        assertEquals(listOf(Dough(100, 1), Dough(200, 2)), state.removeDoughRow(2).doughRows)
+    }
+
+    @Test
+    fun `removing a dough row that no longer exists changes nothing`() {
+        val state = CalculatorState(doughRows = listOf(Dough(100, 1)))
+
+        assertEquals(state, state.removeDoughRow(1))
+        assertEquals(state, state.removeDoughRow(-1))
+        assertEquals(CalculatorState(), CalculatorState().removeDoughRow(0))
+    }
+
+    @Test
+    fun `double delete on the last row removes it once`() {
+        val state = CalculatorState(doughRows = listOf(Dough(100, 1), Dough(200, 2)))
+
+        assertEquals(listOf(Dough(100, 1)), state.removeDoughRow(1).removeDoughRow(1).doughRows)
+    }
+
+    @Test
+    fun `updating a dough row changes only that row`() {
+        val state = CalculatorState(doughRows = listOf(Dough(100, 1), Dough(200, 2)))
+
+        val updated = state.updateDoughRow(1) { it.copy(weight = 250) }
+
+        assertEquals(listOf(Dough(100, 1), Dough(250, 2)), updated.doughRows)
+    }
+
+    @Test
+    fun `updating a dough row that no longer exists changes nothing`() {
+        val state = CalculatorState(doughRows = listOf(Dough(100, 1)))
+
+        assertEquals(state, state.updateDoughRow(1) { it.copy(amount = 5) })
+        assertEquals(state, state.updateDoughRow(-1) { it.copy(amount = 5) })
+    }
+
+    @Test
     fun `default total ratio`() {
         assertEquals(0, BigDecimal("1.6376").compareTo(MixingRatioSettings().totalRatio))
     }

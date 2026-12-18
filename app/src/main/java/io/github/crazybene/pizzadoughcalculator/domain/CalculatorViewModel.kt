@@ -56,9 +56,7 @@ class CalculatorViewModel(
     }
 
     fun removeDoughRow(index: Int) {
-        _calculatorState.update {
-            it.copy(doughRows = it.doughRows.toMutableList().apply { removeAt(index) })
-        }
+        _calculatorState.update { it.removeDoughRow(index) }
         saveData()
     }
 
@@ -66,13 +64,7 @@ class CalculatorViewModel(
         index: Int,
         amount: Int,
     ) {
-        _calculatorState.update {
-            val newRows =
-                it.doughRows.toMutableList().apply {
-                    this[index] = this[index].copy(amount = max(0, amount))
-                }
-            it.copy(doughRows = newRows)
-        }
+        _calculatorState.update { state -> state.updateDoughRow(index) { it.copy(amount = max(0, amount)) } }
         saveData()
     }
 
@@ -80,13 +72,7 @@ class CalculatorViewModel(
         index: Int,
         weight: Int,
     ) {
-        _calculatorState.update {
-            val newRows =
-                it.doughRows.toMutableList().apply {
-                    this[index] = this[index].copy(weight = weight)
-                }
-            it.copy(doughRows = newRows)
-        }
+        _calculatorState.update { state -> state.updateDoughRow(index) { it.copy(weight = weight) } }
         saveData()
     }
 

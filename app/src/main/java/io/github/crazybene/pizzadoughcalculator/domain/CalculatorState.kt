@@ -15,6 +15,21 @@ data class CalculatorState(
     val totalDoughWeight: BigDecimal
         get() = (normalSize.totalDough + bigSize.totalDough + smallSheetSize.totalDough + doughRows.sumOf { it.totalDough }).toBigDecimal()
 
+    /** Returns this state without the dough row at [index], or unchanged if there is no such row. */
+    fun removeDoughRow(index: Int): CalculatorState {
+        if (index !in doughRows.indices) return this
+        return copy(doughRows = doughRows.filterIndexed { i, _ -> i != index })
+    }
+
+    /** Returns this state with the dough row at [index] replaced by [transform], or unchanged if there is no such row. */
+    fun updateDoughRow(
+        index: Int,
+        transform: (Dough) -> Dough,
+    ): CalculatorState {
+        if (index !in doughRows.indices) return this
+        return copy(doughRows = doughRows.mapIndexed { i, dough -> if (i == index) transform(dough) else dough })
+    }
+
     private fun calculateWeight(ratio: BigDecimal): BigDecimal {
         if (mixingRatioSettings.totalRatio == BigDecimal.ZERO) return BigDecimal.ZERO
         return totalDoughWeight.divide(mixingRatioSettings.totalRatio, 10, RoundingMode.HALF_UP) * ratio
