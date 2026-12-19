@@ -1,11 +1,15 @@
-*.iml
-.gradle
-/local.properties
-/.idea
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+/build/
+.idea/
+**/module.xcodeproj/*
+!**/module.xcodeproj/project.pbxproj
+!**/module.xcodeproj/xcshareddata/
+!**/module.xcodeproj/project.xcworkspace/
+**/xcshareddata/WorkspaceSettings.xcsettings
+xcuserdata
+
+# Local machine settings (Android SDK path)
 local.properties
-app/release
+
+# IntelliJ module files and OS clutter
+*.iml
+.DS_Store
