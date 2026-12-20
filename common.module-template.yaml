@@ -1,0 +1,13 @@
+settings:
+  kotlin:
+    version: 2.5.0
+  compose:
+    version: 1.13.0
+
+settings@android:
+  android:
+    minSdk: 24
+    targetSdk: 37
+    compileSdk:
+      apiLevel: 37
+      minorApiLevel: 2
