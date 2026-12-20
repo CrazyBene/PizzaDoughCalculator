@@ -1,0 +1,47 @@
+package io.github.crazybene.pizzadoughcalculator.domain
+
+/**
+ * A dough size the user added. Changes refer to it by [id], not by position, so a stale tap can't
+ * hit a different one.
+ */
+data class CustomSize(val id: Int, val balls: DoughBalls)
+
+/**
+ * Everything the user entered, and the part of the app that gets saved.
+ *
+ * The ingredient weights are derived from this by [DoughCalculator].
+ */
+data class CalculatorInput(
+    val normalSize: DoughBalls = DoughBalls(weight = 180.grams),
+    val bigSize: DoughBalls = DoughBalls(weight = 200.grams),
+    val smallSheetSize: DoughBalls = DoughBalls(weight = 250.grams),
+    val customSizes: List<CustomSize> = emptyList(),
+    val ratios: Ratios = Ratios(),
+) {
+    init {
+        require(customSizes.map { it.id }.toSet().size == customSizes.size) {
+            "Duplicate custom size ids"
+        }
+    }
+
+    val totalDoughWeight: Weight
+        get() =
+            normalSize.totalWeight +
+                bigSize.totalWeight +
+                smallSheetSize.totalWeight +
+                customSizes.map { it.balls.totalWeight }.sum()
+
+    fun addCustomSize(): CalculatorInput {
+        val id = (customSizes.maxOfOrNull { it.id } ?: -1) + 1
+        return copy(customSizes = customSizes + CustomSize(id, DoughBalls()))
+    }
+
+    fun removeCustomSize(id: Int): CalculatorInput =
+        copy(customSizes = customSizes.filterNot { it.id == id })
+
+    fun updateCustomSize(id: Int, transform: (DoughBalls) -> DoughBalls): CalculatorInput =
+        copy(
+            customSizes =
+                customSizes.map { if (it.id == id) it.copy(balls = transform(it.balls)) else it },
+        )
+}
