@@ -9,6 +9,5 @@ import org.jetbrains.compose.reload.DevelopmentEntryPoint
 @Preview
 @DevelopmentEntryPoint
 fun App() {
-    MaterialTheme {
-    }
+    MaterialTheme {}
 }
