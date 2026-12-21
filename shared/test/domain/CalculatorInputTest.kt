@@ -42,9 +42,18 @@ class CalculatorInputTest {
 
     @Test
     fun `total dough weight adds built-in and custom sizes`() {
-        val input = threeCustomSizes.copy(normalSize = DoughBalls(weight = 180.grams, amount = 4))
+        val input =
+            CalculatorInput(
+                normalSize = DoughBalls(weight = 180.grams, amount = 4),
+                bigSize = DoughBalls(weight = 200.grams, amount = 2),
+                customSizes =
+                    listOf(
+                        CustomSize(id = 0, DoughBalls(weight = 100.grams, amount = 1)),
+                        CustomSize(id = 1, DoughBalls(weight = 300.grams, amount = 3)),
+                    ),
+            )
 
-        // 4 x 180 + 1 x 100 + 2 x 200 + 3 x 300
+        // 4 x 180 + 2 x 200 + 1 x 100 + 3 x 300
         assertEquals(2120.grams, input.totalDoughWeight)
     }
 
