@@ -16,6 +16,11 @@ dependencies:
   - $libs.androidx.lifecycle.viewmodel.compose
   - $libs.androidx.lifecycle.runtime.compose
   - $kotlin.serialization.json
+  - $libs.androidx.datastore.core.okio
+
+test-dependencies:
+  - $libs.kotlinx.coroutines.test
+  - $libs.okio.fakefilesystem
 
 dependencies@android:
   - $compose.uiTooling
