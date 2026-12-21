@@ -1,6 +1,9 @@
 package io.github.crazybene.pizzadoughcalculator.domain
 
+import kotlinx.serialization.Serializable
+
 /** [amount] dough balls of [weight] each. */
+@Serializable
 data class DoughBalls(val weight: Weight = Weight.ZERO, val amount: Int = 0) {
     init {
         require(weight in Weight.ZERO..MAX_WEIGHT) { "Weight out of range: $weight" }

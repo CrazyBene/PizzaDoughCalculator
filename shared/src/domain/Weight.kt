@@ -1,8 +1,10 @@
 package io.github.crazybene.pizzadoughcalculator.domain
 
+import kotlinx.serialization.Serializable
 import kotlin.jvm.JvmInline
 
 /** A weight in whole milligrams. Create one from grams with [grams], e.g. `180.grams`. */
+@Serializable
 @JvmInline
 value class Weight(val milligrams: Long) : Comparable<Weight> {
     operator fun plus(other: Weight) = Weight(milligrams + other.milligrams)

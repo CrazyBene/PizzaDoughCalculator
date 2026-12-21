@@ -1,5 +1,6 @@
 package io.github.crazybene.pizzadoughcalculator.domain
 
+import kotlinx.serialization.Serializable
 import kotlin.jvm.JvmInline
 
 /**
@@ -7,6 +8,7 @@ import kotlin.jvm.JvmInline
  *
  * Stored exactly in 0.01 % steps (basis points): `Ratio(57_00)` is 57 %, `Ratio(76)` is 0.76 %.
  */
+@Serializable
 @JvmInline
 value class Ratio(val basisPoints: Int) {
     init {
@@ -20,6 +22,7 @@ value class Ratio(val basisPoints: Int) {
     }
 }
 
+@Serializable
 data class Ratios(
     val water: Ratio = Ratio(57_00),
     val salt: Ratio = Ratio(2_00),
