@@ -4,15 +4,15 @@ import androidx.datastore.core.okio.WebLocalStorage
 import io.github.crazybene.pizzadoughcalculator.domain.CalculatorInput
 import io.github.crazybene.pizzadoughcalculator.domain.DoughBalls
 import io.github.crazybene.pizzadoughcalculator.domain.grams
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
 import kotlin.io.encoding.Base64
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.runTest
 
 class WebLocalStorageRepositoryTest {
     private val key = "calculator-input-test.json"

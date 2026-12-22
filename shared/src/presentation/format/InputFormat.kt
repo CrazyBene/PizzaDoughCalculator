@@ -1,4 +1,4 @@
-package io.github.crazybene.pizzadoughcalculator.presentation
+package io.github.crazybene.pizzadoughcalculator.presentation.format
 
 /** A text form of [T] that can be typed into a field and parsed back. */
 interface InputFormat<T> {

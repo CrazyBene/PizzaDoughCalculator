@@ -1,4 +1,4 @@
-package io.github.crazybene.pizzadoughcalculator.presentation
+package io.github.crazybene.pizzadoughcalculator.presentation.format
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

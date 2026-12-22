@@ -1,4 +1,4 @@
-package io.github.crazybene.pizzadoughcalculator.presentation
+package io.github.crazybene.pizzadoughcalculator.presentation.calculator
 
 import io.github.crazybene.pizzadoughcalculator.data.CalculatorInputRepository
 import io.github.crazybene.pizzadoughcalculator.domain.CalculatorInput
@@ -8,11 +8,6 @@ import io.github.crazybene.pizzadoughcalculator.domain.DoughCalculator
 import io.github.crazybene.pizzadoughcalculator.domain.Ratio
 import io.github.crazybene.pizzadoughcalculator.domain.Ratios
 import io.github.crazybene.pizzadoughcalculator.domain.grams
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +19,11 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CalculatorViewModelTest {

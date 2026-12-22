@@ -1,4 +1,4 @@
-package io.github.crazybene.pizzadoughcalculator.presentation
+package io.github.crazybene.pizzadoughcalculator.presentation.components
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import io.github.crazybene.pizzadoughcalculator.domain.Ratio
+import io.github.crazybene.pizzadoughcalculator.presentation.format.PercentFormat
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

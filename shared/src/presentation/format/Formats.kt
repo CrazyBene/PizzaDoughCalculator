@@ -1,4 +1,4 @@
-package io.github.crazybene.pizzadoughcalculator.presentation
+package io.github.crazybene.pizzadoughcalculator.presentation.format
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember

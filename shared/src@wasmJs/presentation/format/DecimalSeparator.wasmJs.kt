@@ -1,4 +1,4 @@
-package io.github.crazybene.pizzadoughcalculator.presentation
+package io.github.crazybene.pizzadoughcalculator.presentation.format
 
 actual fun decimalSeparator(languageTag: String): Char =
     browserDecimalSeparator(languageTag).single()
@@ -7,5 +7,5 @@ actual fun decimalSeparator(languageTag: String): Char =
 @OptIn(ExperimentalWasmJsInterop::class)
 private fun browserDecimalSeparator(languageTag: String): String =
     js(
-        "new Intl.NumberFormat(languageTag).formatToParts(1.5).find(p => p.type === 'decimal').value"
+        "new Intl.NumberFormat(languageTag).formatToParts(1.5).find(p => p.type === 'decimal').value",
     )

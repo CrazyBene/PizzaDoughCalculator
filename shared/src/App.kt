@@ -22,10 +22,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.crazybene.pizzadoughcalculator.data.CalculatorInputRepository
 import io.github.crazybene.pizzadoughcalculator.domain.Ratios
-import io.github.crazybene.pizzadoughcalculator.presentation.CalculatorState
-import io.github.crazybene.pizzadoughcalculator.presentation.CalculatorViewModel
-import io.github.crazybene.pizzadoughcalculator.presentation.NumberField
-import io.github.crazybene.pizzadoughcalculator.presentation.rememberFormats
+import io.github.crazybene.pizzadoughcalculator.presentation.calculator.CalculatorState
+import io.github.crazybene.pizzadoughcalculator.presentation.calculator.CalculatorViewModel
+import io.github.crazybene.pizzadoughcalculator.presentation.components.NumberField
+import io.github.crazybene.pizzadoughcalculator.presentation.format.rememberFormats
 import io.github.crazybene.pizzadoughcalculator.resources.Res
 import io.github.crazybene.pizzadoughcalculator.resources.add_size
 import io.github.crazybene.pizzadoughcalculator.resources.flour
