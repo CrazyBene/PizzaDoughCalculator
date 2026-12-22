@@ -22,7 +22,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.crazybene.pizzadoughcalculator.data.CalculatorInputRepository
 import io.github.crazybene.pizzadoughcalculator.presentation.CalculatorState
 import io.github.crazybene.pizzadoughcalculator.presentation.CalculatorViewModel
-import io.github.crazybene.pizzadoughcalculator.presentation.RoundedGramsFormat
+import io.github.crazybene.pizzadoughcalculator.presentation.rememberFormats
+import io.github.crazybene.pizzadoughcalculator.resources.Res
+import io.github.crazybene.pizzadoughcalculator.resources.flour
+import io.github.crazybene.pizzadoughcalculator.resources.grams
+import io.github.crazybene.pizzadoughcalculator.resources.total_weight
+import io.github.crazybene.pizzadoughcalculator.resources.water
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun App(repository: CalculatorInputRepository) {
@@ -43,7 +49,7 @@ fun App(repository: CalculatorInputRepository) {
 // TODO(3.3): Replace with the real calculator screen. Only here to try saving by hand.
 @Composable
 private fun TemporaryScreen(state: CalculatorState.Loaded, viewModel: CalculatorViewModel) {
-    val grams = RoundedGramsFormat(decimalSeparator = '.')
+    val grams = rememberFormats().roundedGrams
     val amount = state.input.normalSize.amount
     Column(
         modifier = Modifier.safeDrawingPadding().padding(16.dp),
@@ -54,8 +60,20 @@ private fun TemporaryScreen(state: CalculatorState.Loaded, viewModel: Calculator
             Text("  $amount x 180 g  ")
             Button(onClick = { viewModel.setNormalAmount(amount + 1) }) { Text("+") }
         }
-        Text("Flour: ${grams.format(state.ingredients.flour)} g")
-        Text("Water: ${grams.format(state.ingredients.water)} g")
-        Text("Total: ${grams.format(state.ingredients.total)} g")
+        Text(
+            stringResource(Res.string.flour) +
+                ": " +
+                stringResource(Res.string.grams, grams.format(state.ingredients.flour)),
+        )
+        Text(
+            stringResource(Res.string.water) +
+                ": " +
+                stringResource(Res.string.grams, grams.format(state.ingredients.water)),
+        )
+        Text(
+            stringResource(Res.string.total_weight) +
+                ": " +
+                stringResource(Res.string.grams, grams.format(state.ingredients.total)),
+        )
     }
 }
