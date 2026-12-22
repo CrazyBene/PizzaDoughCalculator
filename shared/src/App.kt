@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -23,6 +24,7 @@ import io.github.crazybene.pizzadoughcalculator.presentation.calculator.Calculat
 import io.github.crazybene.pizzadoughcalculator.presentation.calculator.CalculatorViewModel
 import io.github.crazybene.pizzadoughcalculator.presentation.calculator.DoughSizesCard
 import io.github.crazybene.pizzadoughcalculator.presentation.calculator.IngredientsCard
+import io.github.crazybene.pizzadoughcalculator.presentation.calculator.RatioSettings
 
 @Composable
 fun App(repository: CalculatorInputRepository) {
@@ -60,6 +62,13 @@ private fun TemporaryScreen(state: CalculatorState.Loaded, viewModel: Calculator
             onAddCustomSize = viewModel::addCustomSize,
             modifier = Modifier.fillMaxWidth(),
         )
+        ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+            RatioSettings(
+                ratios = input.ratios,
+                onRatiosChange = viewModel::setRatios,
+                modifier = Modifier.padding(16.dp),
+            )
+        }
         IngredientsCard(ingredients = state.ingredients, modifier = Modifier.fillMaxWidth())
     }
 }

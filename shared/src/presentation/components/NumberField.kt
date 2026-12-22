@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
 import io.github.crazybene.pizzadoughcalculator.presentation.format.InputFormat
 
 /**
@@ -58,7 +59,7 @@ fun <T> NumberField(
     OutlinedTextField(
         state = state,
         modifier = modifier,
-        textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.End),
+        textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.End, lineHeight = TextUnit.Unspecified),
         leadingIcon = leadingIcon,
         suffix = { Text(suffix) },
         supportingText = supportingText,
