@@ -17,7 +17,7 @@ interface CalculatorInputRepository {
  * Keeps the input in a DataStore on [storage]. Create only one per storage: two DataStores on the
  * same file break each other.
  *
- * DataStore reads and writes in [scope] and holds the file until the scope is cancelled, so pass an
+ * DataStore reads and writes in [scope] and holds the file until the scope is canceled, so pass an
  * app-wide scope (not `viewModelScope`).
  *
  * A file that can't be read is replaced with the default input instead of crashing the app.
