@@ -18,18 +18,27 @@ fun calculatorInputRepository(): CalculatorInputRepository =
             OkioStorage(
                 fileSystem = FileSystem.SYSTEM,
                 serializer = CalculatorInputSerializer,
-                producePath = { appDataDirectory() / CalculatorInputSerializer.FILE_NAME },
+                producePath = {
+                    appDataDirectory(
+                        osName = System.getProperty("os.name"),
+                        home = System.getProperty("user.home"),
+                        environment = System::getenv,
+                    ) / CalculatorInputSerializer.FILE_NAME
+                },
             ),
         scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
     )
 
-private fun appDataDirectory(): Path {
-    val home = System.getProperty("user.home")
+internal fun appDataDirectory(
+    osName: String,
+    home: String,
+    environment: (String) -> String?,
+): Path {
     val dataHome =
-        if (System.getProperty("os.name").startsWith("Windows")) {
-            System.getenv("APPDATA") ?: "$home/AppData/Roaming"
+        if (osName.startsWith("Windows")) {
+            environment("APPDATA") ?: "$home/AppData/Roaming"
         } else {
-            System.getenv("XDG_DATA_HOME") ?: "$home/.local/share"
+            environment("XDG_DATA_HOME") ?: "$home/.local/share"
         }
     return dataHome.toPath() / "PizzaDoughCalculator"
 }
