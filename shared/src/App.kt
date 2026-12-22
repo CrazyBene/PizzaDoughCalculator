@@ -25,6 +25,12 @@ import io.github.crazybene.pizzadoughcalculator.presentation.calculator.Calculat
 import io.github.crazybene.pizzadoughcalculator.presentation.calculator.DoughSizesCard
 import io.github.crazybene.pizzadoughcalculator.presentation.calculator.IngredientsCard
 import io.github.crazybene.pizzadoughcalculator.presentation.calculator.RatioSettings
+import io.github.crazybene.pizzadoughcalculator.presentation.components.Section
+import io.github.crazybene.pizzadoughcalculator.resources.Res
+import io.github.crazybene.pizzadoughcalculator.resources.dough_title
+import io.github.crazybene.pizzadoughcalculator.resources.ingredients_title
+import io.github.crazybene.pizzadoughcalculator.resources.ratios_title
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun App(repository: CalculatorInputRepository) {
@@ -49,26 +55,32 @@ private fun TemporaryScreen(state: CalculatorState.Loaded, viewModel: Calculator
     Column(
         modifier =
             Modifier.safeDrawingPadding().padding(16.dp).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        DoughSizesCard(
-            input = input,
-            onNormalAmountChange = viewModel::setNormalAmount,
-            onBigAmountChange = viewModel::setBigAmount,
-            onSmallSheetAmountChange = viewModel::setSmallSheetAmount,
-            onCustomSizeWeightChange = viewModel::setCustomSizeWeight,
-            onCustomSizeAmountChange = viewModel::setCustomSizeAmount,
-            onRemoveCustomSize = viewModel::removeCustomSize,
-            onAddCustomSize = viewModel::addCustomSize,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-            RatioSettings(
-                ratios = input.ratios,
-                onRatiosChange = viewModel::setRatios,
-                modifier = Modifier.padding(16.dp),
+        Section(title = stringResource(Res.string.dough_title)) {
+            DoughSizesCard(
+                input = input,
+                onNormalAmountChange = viewModel::setNormalAmount,
+                onBigAmountChange = viewModel::setBigAmount,
+                onSmallSheetAmountChange = viewModel::setSmallSheetAmount,
+                onCustomSizeWeightChange = viewModel::setCustomSizeWeight,
+                onCustomSizeAmountChange = viewModel::setCustomSizeAmount,
+                onRemoveCustomSize = viewModel::removeCustomSize,
+                onAddCustomSize = viewModel::addCustomSize,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
-        IngredientsCard(ingredients = state.ingredients, modifier = Modifier.fillMaxWidth())
+        Section(title = stringResource(Res.string.ratios_title)) {
+            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                RatioSettings(
+                    ratios = input.ratios,
+                    onRatiosChange = viewModel::setRatios,
+                    modifier = Modifier.padding(16.dp),
+                )
+            }
+        }
+        Section(title = stringResource(Res.string.ingredients_title)) {
+            IngredientsCard(ingredients = state.ingredients, modifier = Modifier.fillMaxWidth())
+        }
     }
 }

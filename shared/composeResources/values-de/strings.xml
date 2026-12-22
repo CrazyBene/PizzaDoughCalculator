@@ -10,6 +10,7 @@
     <string name="gram_unit">g</string>
 
     <!-- Dough sizes -->
+    <string name="dough_title">Teig</string>
     <string name="size_normal">Normal</string>
     <string name="size_big">Groß/Dicker Rand</string>
     <string name="size_small_sheet">Blech (2/3)</string>
@@ -19,8 +20,8 @@
     <string name="delete_size">Teig löschen</string>
     <string name="total_weight">Gesamtgewicht</string>
 
-    <!-- Advanced settings -->
-    <string name="advanced_settings_title">Erweiterte Einstellungen</string>
+    <!-- Ratios -->
+    <string name="ratios_title">Anteile</string>
     <string name="expand_advanced_settings">Erweiterte Einstellungen ein- oder ausklappen</string>
     <string name="water_ratio">Wasseranteil</string>
     <string name="salt_ratio">Salzanteil</string>

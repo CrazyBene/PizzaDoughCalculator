@@ -10,6 +10,7 @@
     <string name="gram_unit">g</string>
 
     <!-- Dough sizes -->
+    <string name="dough_title">Dough</string>
     <string name="size_normal">Normal</string>
     <string name="size_big">Big/Bigger Crust</string>
     <string name="size_small_sheet">Sheet (2/3)</string>
@@ -19,8 +20,8 @@
     <string name="delete_size">Delete dough</string>
     <string name="total_weight">Total weight</string>
 
-    <!-- Advanced settings -->
-    <string name="advanced_settings_title">Advanced Settings</string>
+    <!-- Ratios -->
+    <string name="ratios_title">Ratios</string>
     <string name="expand_advanced_settings">Expand or collapse advanced settings</string>
     <string name="water_ratio">Water ratio</string>
     <string name="salt_ratio">Salt ratio</string>
