@@ -2,6 +2,9 @@ product:
   type: kmp/lib
   platforms: [ android, jvm, wasmJs ]
 
+aliases:
+  - nonAndroid: [ jvm, wasmJs ]
+
 apply:
   - //common.module-template.yaml
 
@@ -21,6 +24,7 @@ dependencies:
 test-dependencies:
   - $libs.kotlinx.coroutines.test
   - $libs.okio.fakefilesystem
+  - $compose.uiTest
 
 dependencies@android:
   - $compose.uiTooling

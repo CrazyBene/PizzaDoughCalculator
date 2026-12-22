@@ -14,20 +14,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.crazybene.pizzadoughcalculator.data.CalculatorInputRepository
+import io.github.crazybene.pizzadoughcalculator.domain.Ratios
 import io.github.crazybene.pizzadoughcalculator.presentation.CalculatorState
 import io.github.crazybene.pizzadoughcalculator.presentation.CalculatorViewModel
+import io.github.crazybene.pizzadoughcalculator.presentation.NumberField
 import io.github.crazybene.pizzadoughcalculator.presentation.rememberFormats
 import io.github.crazybene.pizzadoughcalculator.resources.Res
+import io.github.crazybene.pizzadoughcalculator.resources.add_size
 import io.github.crazybene.pizzadoughcalculator.resources.flour
 import io.github.crazybene.pizzadoughcalculator.resources.grams
+import io.github.crazybene.pizzadoughcalculator.resources.reset_to_default
 import io.github.crazybene.pizzadoughcalculator.resources.total_weight
 import io.github.crazybene.pizzadoughcalculator.resources.water
+import io.github.crazybene.pizzadoughcalculator.resources.water_ratio
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -49,7 +55,10 @@ fun App(repository: CalculatorInputRepository) {
 // TODO(3.3): Replace with the real calculator screen. Only here to try saving by hand.
 @Composable
 private fun TemporaryScreen(state: CalculatorState.Loaded, viewModel: CalculatorViewModel) {
-    val grams = rememberFormats().roundedGrams
+    val formats = rememberFormats()
+    val grams = formats.roundedGrams
+    val ratios = state.input.ratios
+    val customSize = state.input.customSizes.firstOrNull()
     val amount = state.input.normalSize.amount
     Column(
         modifier = Modifier.safeDrawingPadding().padding(16.dp),
@@ -70,6 +79,28 @@ private fun TemporaryScreen(state: CalculatorState.Loaded, viewModel: Calculator
                 ": " +
                 stringResource(Res.string.grams, grams.format(state.ingredients.water)),
         )
+        NumberField(
+            value = ratios.water,
+            format = formats.percent,
+            onValueChange = { viewModel.setRatios(ratios.copy(water = it)) },
+            suffix = "%",
+            keyboardType = KeyboardType.Decimal,
+            supportingText = { Text(stringResource(Res.string.water_ratio)) },
+        )
+        Button(onClick = { viewModel.setRatios(ratios.copy(water = Ratios().water)) }) {
+            Text(stringResource(Res.string.reset_to_default))
+        }
+        if (customSize == null) {
+            Button(onClick = viewModel::addCustomSize) { Text(stringResource(Res.string.add_size)) }
+        } else {
+            NumberField(
+                value = customSize.balls.weight,
+                format = formats.wholeGrams,
+                onValueChange = { viewModel.setCustomSizeWeight(customSize.id, it) },
+                suffix = "g",
+            )
+            Button(onClick = { viewModel.setCustomSizeAmount(customSize.id, 1) }) { Text("1 x") }
+        }
         Text(
             stringResource(Res.string.total_weight) +
                 ": " +
