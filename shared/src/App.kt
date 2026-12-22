@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -23,11 +22,7 @@ import io.github.crazybene.pizzadoughcalculator.data.CalculatorInputRepository
 import io.github.crazybene.pizzadoughcalculator.presentation.calculator.CalculatorState
 import io.github.crazybene.pizzadoughcalculator.presentation.calculator.CalculatorViewModel
 import io.github.crazybene.pizzadoughcalculator.presentation.calculator.DoughSizesCard
-import io.github.crazybene.pizzadoughcalculator.presentation.format.rememberFormats
-import io.github.crazybene.pizzadoughcalculator.resources.Res
-import io.github.crazybene.pizzadoughcalculator.resources.grams
-import io.github.crazybene.pizzadoughcalculator.resources.total_weight
-import org.jetbrains.compose.resources.stringResource
+import io.github.crazybene.pizzadoughcalculator.presentation.calculator.IngredientsCard
 
 @Composable
 fun App(repository: CalculatorInputRepository) {
@@ -48,7 +43,6 @@ fun App(repository: CalculatorInputRepository) {
 // TODO(3.3): replace with the calculator screen
 @Composable
 private fun TemporaryScreen(state: CalculatorState.Loaded, viewModel: CalculatorViewModel) {
-    val grams = rememberFormats().roundedGrams
     val input = state.input
     Column(
         modifier =
@@ -66,10 +60,6 @@ private fun TemporaryScreen(state: CalculatorState.Loaded, viewModel: Calculator
             onAddCustomSize = viewModel::addCustomSize,
             modifier = Modifier.fillMaxWidth(),
         )
-        Text(
-            stringResource(Res.string.total_weight) +
-                ": " +
-                stringResource(Res.string.grams, grams.format(state.ingredients.total)),
-        )
+        IngredientsCard(ingredients = state.ingredients, modifier = Modifier.fillMaxWidth())
     }
 }
