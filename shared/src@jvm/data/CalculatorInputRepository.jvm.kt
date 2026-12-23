@@ -34,11 +34,12 @@ internal fun appDataDirectory(
     home: String,
     environment: (String) -> String?,
 ): Path {
+    fun absolute(name: String): Path? = environment(name)?.toPath()?.takeIf { it.isAbsolute }
     val dataHome =
         if (osName.startsWith("Windows")) {
-            environment("APPDATA") ?: "$home/AppData/Roaming"
+            absolute("APPDATA") ?: "$home/AppData/Roaming".toPath()
         } else {
-            environment("XDG_DATA_HOME") ?: "$home/.local/share"
+            absolute("XDG_DATA_HOME") ?: "$home/.local/share".toPath()
         }
-    return dataHome.toPath() / "PizzaDoughCalculator"
+    return dataHome / "PizzaDoughCalculator"
 }

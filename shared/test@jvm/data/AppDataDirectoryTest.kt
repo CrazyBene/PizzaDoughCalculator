@@ -44,4 +44,30 @@ class AppDataDirectoryTest {
             appDataDirectory(osName = "Linux", home = "/home/me", environment = { null }),
         )
     }
+
+    @Test
+    fun `empty or relative XDG_DATA_HOME is ignored`() {
+        for (value in listOf("", "data")) {
+            assertEquals(
+                "/home/me/.local/share/PizzaDoughCalculator".toPath(),
+                appDataDirectory(
+                    osName = "Linux",
+                    home = "/home/me",
+                    environment = mapOf("XDG_DATA_HOME" to value)::get,
+                ),
+            )
+        }
+    }
+
+    @Test
+    fun `empty APPDATA is ignored`() {
+        assertEquals(
+            "C:/Users/me/AppData/Roaming/PizzaDoughCalculator".toPath(),
+            appDataDirectory(
+                osName = "Windows 11",
+                home = "C:/Users/me",
+                environment = mapOf("APPDATA" to "")::get,
+            ),
+        )
+    }
 }
