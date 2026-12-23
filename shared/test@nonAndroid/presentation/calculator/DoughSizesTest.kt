@@ -18,10 +18,10 @@ import io.github.crazybene.pizzadoughcalculator.presentation.setContentAndLoadRe
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class DoughSizesCardTest {
+class DoughSizesTest {
     @Test
     fun `shows the built-in sizes`() = runComposeUiTest {
-        showDoughSizesCard(CalculatorInput())
+        showDoughSizes(CalculatorInput())
 
         onNodeWithText("Normal").assertExists()
         onNodeWithText("Big/Bigger Crust").assertExists()
@@ -31,7 +31,7 @@ class DoughSizesCardTest {
     @Test
     fun `add creates a custom size`() = runComposeUiTest {
         var input by mutableStateOf(CalculatorInput())
-        showDoughSizesCard({ input }, onAddCustomSize = { input = input.addCustomSize() })
+        showDoughSizes({ input }, onAddCustomSize = { input = input.addCustomSize() })
 
         onNodeWithText("Add dough").performClick()
         onNodeWithText("Add dough").performClick()
@@ -51,7 +51,7 @@ class DoughSizesCardTest {
                 CustomSize(id = 3, DoughBalls(300.grams)),
             )
         var input by mutableStateOf(CalculatorInput(customSizes = sizes))
-        showDoughSizesCard({ input }, onRemoveCustomSize = { input = input.removeCustomSize(it) })
+        showDoughSizes({ input }, onRemoveCustomSize = { input = input.removeCustomSize(it) })
 
         onAllNodesWithContentDescription("Delete dough")[1].performClick()
         awaitResources()
@@ -63,7 +63,7 @@ class DoughSizesCardTest {
     fun `amount changes of built-in sizes go to the right callback`() = runComposeUiTest {
         val changes = mutableListOf<String>()
         setContentAndLoadResources {
-            DoughSizesCard(
+            DoughSizes(
                 input = CalculatorInput(),
                 onNormalAmountChange = { changes += "normal $it" },
                 onBigAmountChange = { changes += "big $it" },
@@ -83,15 +83,15 @@ class DoughSizesCardTest {
         assertEquals(listOf("normal 1", "big 1", "sheet 1"), changes)
     }
 
-    private suspend fun ComposeUiTest.showDoughSizesCard(input: CalculatorInput) =
-        showDoughSizesCard({ input })
+    private suspend fun ComposeUiTest.showDoughSizes(input: CalculatorInput) =
+        showDoughSizes({ input })
 
-    private suspend fun ComposeUiTest.showDoughSizesCard(
+    private suspend fun ComposeUiTest.showDoughSizes(
         input: () -> CalculatorInput,
         onRemoveCustomSize: (Int) -> Unit = {},
         onAddCustomSize: () -> Unit = {},
     ) = setContentAndLoadResources {
-        DoughSizesCard(
+        DoughSizes(
             input = input(),
             onNormalAmountChange = {},
             onBigAmountChange = {},

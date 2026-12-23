@@ -22,7 +22,8 @@
 
     <!-- Ratios -->
     <string name="ratios_title">Ratios</string>
-    <string name="expand_advanced_settings">Expand or collapse advanced settings</string>
+    <string name="expand_section">Expand</string>
+    <string name="collapse_section">Collapse</string>
     <string name="water_ratio">Water ratio</string>
     <string name="salt_ratio">Salt ratio</string>
     <string name="yeast_ratio">Yeast ratio</string>

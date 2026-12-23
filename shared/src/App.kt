@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -22,9 +24,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.crazybene.pizzadoughcalculator.data.CalculatorInputRepository
 import io.github.crazybene.pizzadoughcalculator.presentation.calculator.CalculatorState
 import io.github.crazybene.pizzadoughcalculator.presentation.calculator.CalculatorViewModel
-import io.github.crazybene.pizzadoughcalculator.presentation.calculator.DoughSizesCard
-import io.github.crazybene.pizzadoughcalculator.presentation.calculator.IngredientsCard
+import io.github.crazybene.pizzadoughcalculator.presentation.calculator.DoughSizes
+import io.github.crazybene.pizzadoughcalculator.presentation.calculator.IngredientList
 import io.github.crazybene.pizzadoughcalculator.presentation.calculator.RatioSettings
+import io.github.crazybene.pizzadoughcalculator.presentation.components.CollapsibleSection
 import io.github.crazybene.pizzadoughcalculator.presentation.components.Section
 import io.github.crazybene.pizzadoughcalculator.resources.Res
 import io.github.crazybene.pizzadoughcalculator.resources.dough_title
@@ -57,8 +60,8 @@ private fun TemporaryScreen(state: CalculatorState.Loaded, viewModel: Calculator
             Modifier.safeDrawingPadding().padding(16.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Section(title = stringResource(Res.string.dough_title)) {
-            DoughSizesCard(
+        Section(title = stringResource(Res.string.dough_title), Modifier.fillMaxWidth()) {
+            DoughSizes(
                 input = input,
                 onNormalAmountChange = viewModel::setNormalAmount,
                 onBigAmountChange = viewModel::setBigAmount,
@@ -70,17 +73,21 @@ private fun TemporaryScreen(state: CalculatorState.Loaded, viewModel: Calculator
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        Section(title = stringResource(Res.string.ratios_title)) {
-            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-                RatioSettings(
-                    ratios = input.ratios,
-                    onRatiosChange = viewModel::setRatios,
-                    modifier = Modifier.padding(16.dp),
-                )
-            }
+        var ratiosExpanded by rememberSaveable { mutableStateOf(false) }
+        CollapsibleSection(
+            title = stringResource(Res.string.ratios_title),
+            expanded = ratiosExpanded,
+            onExpandedChange = { ratiosExpanded = it },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            RatioSettings(
+                ratios = input.ratios,
+                onRatiosChange = viewModel::setRatios,
+                modifier = Modifier.padding(16.dp),
+            )
         }
-        Section(title = stringResource(Res.string.ingredients_title)) {
-            IngredientsCard(ingredients = state.ingredients, modifier = Modifier.fillMaxWidth())
+        Section(title = stringResource(Res.string.ingredients_title), Modifier.fillMaxWidth()) {
+            IngredientList(ingredients = state.ingredients)
         }
     }
 }

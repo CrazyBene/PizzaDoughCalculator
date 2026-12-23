@@ -7,7 +7,7 @@ import io.github.crazybene.pizzadoughcalculator.domain.grams
 import io.github.crazybene.pizzadoughcalculator.presentation.setContentAndLoadResources
 import kotlin.test.Test
 
-class IngredientsCardTest {
+class IngredientListTest {
     private val ingredients =
         Ingredients(
             flour = 700.grams,
@@ -21,7 +21,7 @@ class IngredientsCardTest {
 
     @Test
     fun `shows each ingredient with its weight`() = runComposeUiTest {
-        setContentAndLoadResources { IngredientsCard(ingredients) }
+        setContentAndLoadResources { IngredientList(ingredients) }
 
         for ([name, weight] in
             listOf(
@@ -39,7 +39,7 @@ class IngredientsCardTest {
 
     @Test
     fun `shows the total weight`() = runComposeUiTest {
-        setContentAndLoadResources { IngredientsCard(ingredients) }
+        setContentAndLoadResources { IngredientList(ingredients) }
 
         onNodeWithText("Total weight").assertExists()
         onNodeWithText("1725 g").assertExists()

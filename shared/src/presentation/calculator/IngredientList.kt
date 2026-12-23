@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +22,7 @@ import io.github.crazybene.pizzadoughcalculator.domain.DoughCalculator
 import io.github.crazybene.pizzadoughcalculator.domain.Ingredients
 import io.github.crazybene.pizzadoughcalculator.domain.Weight
 import io.github.crazybene.pizzadoughcalculator.domain.grams
+import io.github.crazybene.pizzadoughcalculator.presentation.components.Section
 import io.github.crazybene.pizzadoughcalculator.presentation.format.rememberFormats
 import io.github.crazybene.pizzadoughcalculator.resources.Res
 import io.github.crazybene.pizzadoughcalculator.resources.flour
@@ -33,6 +33,7 @@ import io.github.crazybene.pizzadoughcalculator.resources.ic_salt
 import io.github.crazybene.pizzadoughcalculator.resources.ic_sugar
 import io.github.crazybene.pizzadoughcalculator.resources.ic_water
 import io.github.crazybene.pizzadoughcalculator.resources.ic_yeast
+import io.github.crazybene.pizzadoughcalculator.resources.ingredients_title
 import io.github.crazybene.pizzadoughcalculator.resources.oil
 import io.github.crazybene.pizzadoughcalculator.resources.salt
 import io.github.crazybene.pizzadoughcalculator.resources.sugar
@@ -46,22 +47,20 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun IngredientsCard(ingredients: Ingredients, modifier: Modifier = Modifier) {
-    ElevatedCard(modifier = modifier) {
-        Column(modifier = Modifier.padding(vertical = 8.dp)) {
-            IngredientRow(Res.drawable.ic_flour, Res.string.flour, ingredients.flour)
-            IngredientRow(Res.drawable.ic_salt, Res.string.salt, ingredients.salt)
-            IngredientRow(Res.drawable.ic_water, Res.string.water, ingredients.water)
-            IngredientRow(Res.drawable.ic_sugar, Res.string.sugar, ingredients.sugar)
-            IngredientRow(Res.drawable.ic_yeast, Res.string.yeast, ingredients.yeast)
-            IngredientRow(Res.drawable.ic_oil, Res.string.oil, ingredients.oil)
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-            WeightRow(
-                name = stringResource(Res.string.total_weight),
-                weight = ingredients.total,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            )
-        }
+fun IngredientList(ingredients: Ingredients, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.padding(vertical = 8.dp)) {
+        IngredientRow(Res.drawable.ic_flour, Res.string.flour, ingredients.flour)
+        IngredientRow(Res.drawable.ic_salt, Res.string.salt, ingredients.salt)
+        IngredientRow(Res.drawable.ic_water, Res.string.water, ingredients.water)
+        IngredientRow(Res.drawable.ic_sugar, Res.string.sugar, ingredients.sugar)
+        IngredientRow(Res.drawable.ic_yeast, Res.string.yeast, ingredients.yeast)
+        IngredientRow(Res.drawable.ic_oil, Res.string.oil, ingredients.oil)
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+        WeightRow(
+            name = stringResource(Res.string.total_weight),
+            weight = ingredients.total,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+        )
     }
 }
 
@@ -104,14 +103,16 @@ private fun WeightRow(
 
 @DevelopmentEntryPoint
 @Composable
-internal fun IngredientsCardPreview() {
+internal fun IngredientListPreview() {
     val input = CalculatorInput(normalSize = DoughBalls(180.grams, amount = 4))
     MaterialTheme {
         Surface {
-            IngredientsCard(
-                ingredients = DoughCalculator.calculate(input),
+            Section(
+                title = stringResource(Res.string.ingredients_title),
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
-            )
+            ) {
+                IngredientList(ingredients = DoughCalculator.calculate(input))
+            }
         }
     }
 }

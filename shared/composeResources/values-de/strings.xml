@@ -22,7 +22,8 @@
 
     <!-- Ratios -->
     <string name="ratios_title">Anteile</string>
-    <string name="expand_advanced_settings">Erweiterte Einstellungen ein- oder ausklappen</string>
+    <string name="expand_section">Ausklappen</string>
+    <string name="collapse_section">Einklappen</string>
     <string name="water_ratio">Wasseranteil</string>
     <string name="salt_ratio">Salzanteil</string>
     <string name="yeast_ratio">Hefeanteil</string>

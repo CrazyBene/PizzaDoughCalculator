@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -26,11 +25,13 @@ import androidx.compose.ui.unit.dp
 import io.github.crazybene.pizzadoughcalculator.domain.Ratio
 import io.github.crazybene.pizzadoughcalculator.domain.Ratios
 import io.github.crazybene.pizzadoughcalculator.presentation.components.NumberField
+import io.github.crazybene.pizzadoughcalculator.presentation.components.Section
 import io.github.crazybene.pizzadoughcalculator.presentation.format.rememberFormats
 import io.github.crazybene.pizzadoughcalculator.resources.Res
 import io.github.crazybene.pizzadoughcalculator.resources.default_ratio_hint
 import io.github.crazybene.pizzadoughcalculator.resources.ic_restart
 import io.github.crazybene.pizzadoughcalculator.resources.oil_ratio
+import io.github.crazybene.pizzadoughcalculator.resources.ratios_title
 import io.github.crazybene.pizzadoughcalculator.resources.reset_to_default
 import io.github.crazybene.pizzadoughcalculator.resources.salt_ratio
 import io.github.crazybene.pizzadoughcalculator.resources.sugar_ratio
@@ -126,7 +127,10 @@ internal fun RatioSettingsPreview() {
     var ratios by remember { mutableStateOf(Ratios(water = Ratio(65_00))) }
     MaterialTheme {
         Surface {
-            ElevatedCard(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+            Section(
+                title = stringResource(Res.string.ratios_title),
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+            ) {
                 RatioSettings(
                     ratios = ratios,
                     onRatiosChange = { ratios = it },
