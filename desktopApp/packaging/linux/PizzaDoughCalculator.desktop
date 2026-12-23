@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Pizza Dough Calculator
+Name[de]=Pizzateig-Rechner
+Comment=Works out the ingredients for pizza dough
+Comment[de]=Rechnet die Zutaten für Pizzateig aus
+Exec=APPLICATION_LAUNCHER
+Icon=APPLICATION_ICON
+Terminal=false
+Categories=Utility;
+# The window class Java gives the app (from the executable JAR's launcher), so the desktop can match
+# the window to this entry and show its icon in the taskbar.
+StartupWMClass=org-springframework-boot-loader-launch-JarLauncher
