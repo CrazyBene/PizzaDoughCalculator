@@ -79,8 +79,8 @@ fun CalculatorScreen(
         modifier =
             modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .safeDrawingPadding()
+                .verticalScroll(rememberScrollState())
                 .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
