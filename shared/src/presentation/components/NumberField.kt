@@ -62,6 +62,8 @@ fun <T> NumberField(
         textStyle =
             LocalTextStyle.current.copy(
                 textAlign = TextAlign.End,
+                // On desktop and web an empty field is 2 dp taller than a filled one; remove once
+                // CMP-10222 is fixed (compose-multiplatform-core PR #3675).
                 lineHeight = TextUnit.Unspecified,
             ),
         leadingIcon = leadingIcon,
