@@ -29,26 +29,22 @@ class CalculatorViewModel(private val repository: CalculatorInputRepository) : V
         viewModelScope.launch { state.value = CalculatorState.Loaded(repository.input.first()) }
     }
 
-    fun setNormalAmount(amount: Int) = update {
-        it.copy(normalSize = it.normalSize.withAmount(amount))
-    }
+    fun setNormalAmount(amount: Int) = update { it.withNormalAmount(amount) }
 
-    fun setBigAmount(amount: Int) = update { it.copy(bigSize = it.bigSize.withAmount(amount)) }
+    fun setBigAmount(amount: Int) = update { it.withBigAmount(amount) }
 
-    fun setSmallSheetAmount(amount: Int) = update {
-        it.copy(smallSheetSize = it.smallSheetSize.withAmount(amount))
-    }
+    fun setSmallSheetAmount(amount: Int) = update { it.withSmallSheetAmount(amount) }
 
     fun addCustomSize() = update { it.addCustomSize() }
 
     fun removeCustomSize(id: Int) = update { it.removeCustomSize(id) }
 
     fun setCustomSizeWeight(id: Int, weight: Weight) = update {
-        it.updateCustomSize(id) { balls -> balls.copy(weight = weight) }
+        it.withCustomSizeWeight(id, weight)
     }
 
     fun setCustomSizeAmount(id: Int, amount: Int) = update {
-        it.updateCustomSize(id) { balls -> balls.withAmount(amount) }
+        it.withCustomSizeAmount(id, amount)
     }
 
     fun setRatios(ratios: Ratios) = update { it.copy(ratios = ratios) }

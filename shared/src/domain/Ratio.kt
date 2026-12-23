@@ -1,7 +1,7 @@
 package io.github.crazybene.pizzadoughcalculator.domain
 
-import kotlinx.serialization.Serializable
 import kotlin.jvm.JvmInline
+import kotlinx.serialization.Serializable
 
 /**
  * A baker's percentage: an ingredient's weight relative to the flour weight.
@@ -17,8 +17,6 @@ value class Ratio(val basisPoints: Int) {
 
     companion object {
         const val MAX_BASIS_POINTS = 500_00
-
-        val FLOUR = Ratio(100_00)
     }
 }
 
@@ -31,7 +29,7 @@ data class Ratios(
     val sugar: Ratio = Ratio(1_00),
 ) {
     val flour: Ratio
-        get() = Ratio.FLOUR
+        get() = Ratio(100_00)
 
     val total: Int
         get() =

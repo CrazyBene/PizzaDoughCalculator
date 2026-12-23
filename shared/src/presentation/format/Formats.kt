@@ -7,7 +7,6 @@ import androidx.compose.ui.platform.LocalLocale
 class Formats(decimalSeparator: Char) {
     val percent = PercentFormat(decimalSeparator)
     val roundedGrams = RoundedGramsFormat(decimalSeparator)
-    val wholeGrams = WholeGramsFormat
 }
 
 @Composable

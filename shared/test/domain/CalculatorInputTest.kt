@@ -164,4 +164,34 @@ class CalculatorInputTest {
             threeCustomSizes.updateCustomSize(id = 3) { it.withAmount(5) },
         )
     }
+
+    @Test
+    fun `built-in amounts change only their own size and are clamped`() {
+        val input = CalculatorInput().withNormalAmount(2).withBigAmount(-1).withSmallSheetAmount(3)
+
+        assertEquals(
+            CalculatorInput(
+                normalSize = DoughBalls(weight = 180.grams, amount = 2),
+                smallSheetSize = DoughBalls(weight = 250.grams, amount = 3),
+            ),
+            input,
+        )
+    }
+
+    @Test
+    fun `custom size weight and amount change only that size`() {
+        val input =
+            threeCustomSizes
+                .withCustomSizeWeight(id = 1, weight = 250.grams)
+                .withCustomSizeAmount(id = 2, amount = 7)
+
+        assertEquals(
+            listOf(
+                DoughBalls(weight = 100.grams, amount = 1),
+                DoughBalls(weight = 250.grams, amount = 2),
+                DoughBalls(weight = 300.grams, amount = 7),
+            ),
+            input.customSizes.map { it.balls },
+        )
+    }
 }

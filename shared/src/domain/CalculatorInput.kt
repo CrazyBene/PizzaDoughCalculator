@@ -34,6 +34,20 @@ data class CalculatorInput(
                 smallSheetSize.totalWeight +
                 customSizes.map { it.balls.totalWeight }.sum()
 
+    fun withNormalAmount(amount: Int): CalculatorInput =
+        copy(normalSize = normalSize.withAmount(amount))
+
+    fun withBigAmount(amount: Int): CalculatorInput = copy(bigSize = bigSize.withAmount(amount))
+
+    fun withSmallSheetAmount(amount: Int): CalculatorInput =
+        copy(smallSheetSize = smallSheetSize.withAmount(amount))
+
+    fun withCustomSizeWeight(id: Int, weight: Weight): CalculatorInput =
+        updateCustomSize(id) { it.copy(weight = weight) }
+
+    fun withCustomSizeAmount(id: Int, amount: Int): CalculatorInput =
+        updateCustomSize(id) { it.withAmount(amount) }
+
     fun addCustomSize(): CalculatorInput {
         val id = (customSizes.maxOfOrNull { it.id } ?: -1) + 1
         return copy(customSizes = customSizes + CustomSize(id, DoughBalls()))

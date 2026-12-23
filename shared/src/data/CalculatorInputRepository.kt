@@ -40,7 +40,9 @@ internal class DataStoreCalculatorInputRepository(
 ) : CalculatorInputRepository {
     private val dataStore =
         DataStore.Builder(storage, scope.coroutineContext)
-            .setCorruptionHandler(ReplaceFileCorruptionHandler { CalculatorInput() })
+            .setCorruptionHandler(
+                ReplaceFileCorruptionHandler { CalculatorInputSerializer.defaultValue },
+            )
             .build()
 
     private val waiting = MutableStateFlow<CalculatorInput?>(null)

@@ -113,20 +113,14 @@ internal fun DoughSizesPreview() {
             ) {
                 DoughSizes(
                     input = input,
-                    onNormalAmountChange = {
-                        input = input.copy(normalSize = input.normalSize.withAmount(it))
-                    },
-                    onBigAmountChange = {
-                        input = input.copy(bigSize = input.bigSize.withAmount(it))
-                    },
-                    onSmallSheetAmountChange = {
-                        input = input.copy(smallSheetSize = input.smallSheetSize.withAmount(it))
-                    },
+                    onNormalAmountChange = { input = input.withNormalAmount(it) },
+                    onBigAmountChange = { input = input.withBigAmount(it) },
+                    onSmallSheetAmountChange = { input = input.withSmallSheetAmount(it) },
                     onCustomSizeWeightChange = { id, weight ->
-                        input = input.updateCustomSize(id) { it.copy(weight = weight) }
+                        input = input.withCustomSizeWeight(id, weight)
                     },
                     onCustomSizeAmountChange = { id, amount ->
-                        input = input.updateCustomSize(id) { it.withAmount(amount) }
+                        input = input.withCustomSizeAmount(id, amount)
                     },
                     onRemoveCustomSize = { input = input.removeCustomSize(it) },
                     onAddCustomSize = { input = input.addCustomSize() },
