@@ -13,6 +13,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
+import okio.FileHandle
+import okio.FileSystem
+import okio.ForwardingFileSystem
+import okio.IOException
+import okio.Path
 import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
 
@@ -113,5 +118,39 @@ class DataStoreCalculatorInputRepositoryTest {
         fileSystem.write(path) { writeUtf8("{not json") }
 
         assertEquals(CalculatorInput(), repository().input.first())
+    }
+
+    @Test
+    fun `a failed write doesn't crash and is retried with the next flush`() = runTest {
+        val disk = BrokenFileSystem(fileSystem)
+        val repository =
+            DataStoreCalculatorInputRepository(
+                OkioStorage(disk, CalculatorInputSerializer, producePath = { path }),
+                backgroundScope,
+            )
+        val input = CalculatorInput(normalSize = DoughBalls(weight = 180.grams, amount = 4))
+
+        disk.broken = true
+        repository.save(input)
+        advanceTimeBy(401.milliseconds)
+        repository.flush()
+        disk.broken = false
+        repository.flush()
+
+        assertEquals(input, storedInput())
+    }
+
+    /** Fails every write while [broken], like a full disk or a folder without write access. */
+    private class BrokenFileSystem(delegate: FileSystem) : ForwardingFileSystem(delegate) {
+        var broken = false
+
+        override fun openReadWrite(
+            file: Path,
+            mustCreate: Boolean,
+            mustExist: Boolean,
+        ): FileHandle {
+            if (broken) throw IOException("Disk full")
+            return super.openReadWrite(file, mustCreate, mustExist)
+        }
     }
 }

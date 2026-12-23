@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import okio.IOException
 
 interface CalculatorInputRepository {
     val input: Flow<CalculatorInput>
@@ -70,7 +71,11 @@ internal class DataStoreCalculatorInputRepository(
     private suspend fun writeWaiting() {
         writeLock.withLock {
             val input = waiting.value ?: return
-            dataStore.updateData { input }
+            try {
+                dataStore.updateData { input }
+            } catch (e: IOException) {
+                return
+            }
             waiting.compareAndSet(expect = input, update = null)
         }
     }
