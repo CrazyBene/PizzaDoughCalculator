@@ -56,7 +56,7 @@ fun CollapsibleSection(
                     .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SectionTitle(title, Modifier.weight(1f))
+            SectionTitle(title, modifier = Modifier.weight(1f))
             Icon(
                 painter = painterResource(Res.drawable.ic_expand_more),
                 contentDescription = null,

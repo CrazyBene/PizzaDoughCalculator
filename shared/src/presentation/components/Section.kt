@@ -23,7 +23,7 @@ fun Section(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ElevatedCard(modifier = modifier) {
-        SectionTitle(title, Modifier.padding(16.dp))
+        SectionTitle(title, modifier = Modifier.padding(16.dp))
         HorizontalDivider()
         content()
     }

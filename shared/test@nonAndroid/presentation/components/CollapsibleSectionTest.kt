@@ -16,7 +16,11 @@ class CollapsibleSectionTest {
     fun `header click shows and hides the content`() = runComposeUiTest {
         setContentAndLoadResources {
             var expanded by remember { mutableStateOf(false) }
-            CollapsibleSection("Ratios", expanded, onExpandedChange = { expanded = it }) {
+            CollapsibleSection(
+                title = "Ratios",
+                expanded = expanded,
+                onExpandedChange = { expanded = it },
+            ) {
                 Text("Content")
             }
         }

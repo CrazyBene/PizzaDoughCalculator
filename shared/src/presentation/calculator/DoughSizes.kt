@@ -95,7 +95,7 @@ fun DoughSizes(
                 contentDescription = null,
                 modifier = Modifier.size(ButtonDefaults.IconSize),
             )
-            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+            Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
             Text(stringResource(Res.string.add_size))
         }
     }

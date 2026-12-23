@@ -47,24 +47,43 @@ private val defaults = Ratios()
 @Composable
 fun RatioSettings(ratios: Ratios, onRatiosChange: (Ratios) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        RatioField(Res.string.water_ratio, ratios.water, defaults.water) {
-            onRatiosChange(ratios.copy(water = it))
+        RatioField(
+            name = Res.string.water_ratio,
+            value = ratios.water,
+            default = defaults.water,
+            onValueChange = { onRatiosChange(ratios.copy(water = it)) },
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            RatioField(
+                name = Res.string.salt_ratio,
+                value = ratios.salt,
+                default = defaults.salt,
+                onValueChange = { onRatiosChange(ratios.copy(salt = it)) },
+                modifier = Modifier.weight(1f),
+            )
+            RatioField(
+                name = Res.string.yeast_ratio,
+                value = ratios.yeast,
+                default = defaults.yeast,
+                onValueChange = { onRatiosChange(ratios.copy(yeast = it)) },
+                modifier = Modifier.weight(1f),
+            )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            RatioField(Res.string.salt_ratio, ratios.salt, defaults.salt, Modifier.weight(1f)) {
-                onRatiosChange(ratios.copy(salt = it))
-            }
-            RatioField(Res.string.yeast_ratio, ratios.yeast, defaults.yeast, Modifier.weight(1f)) {
-                onRatiosChange(ratios.copy(yeast = it))
-            }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            RatioField(Res.string.oil_ratio, ratios.oil, defaults.oil, Modifier.weight(1f)) {
-                onRatiosChange(ratios.copy(oil = it))
-            }
-            RatioField(Res.string.sugar_ratio, ratios.sugar, defaults.sugar, Modifier.weight(1f)) {
-                onRatiosChange(ratios.copy(sugar = it))
-            }
+            RatioField(
+                name = Res.string.oil_ratio,
+                value = ratios.oil,
+                default = defaults.oil,
+                onValueChange = { onRatiosChange(ratios.copy(oil = it)) },
+                modifier = Modifier.weight(1f),
+            )
+            RatioField(
+                name = Res.string.sugar_ratio,
+                value = ratios.sugar,
+                default = defaults.sugar,
+                onValueChange = { onRatiosChange(ratios.copy(sugar = it)) },
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }
@@ -74,8 +93,8 @@ private fun RatioField(
     name: StringResource,
     value: Ratio,
     default: Ratio,
-    modifier: Modifier = Modifier,
     onValueChange: (Ratio) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val format = rememberFormats().percent
     val isDefault = value == default

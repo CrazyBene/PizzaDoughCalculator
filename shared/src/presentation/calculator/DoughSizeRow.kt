@@ -87,7 +87,11 @@ fun CustomDoughSizeRow(
             suffix = stringResource(Res.string.gram_unit),
             modifier = Modifier.weight(1f),
         )
-        AmountStepper(balls.amount, onAmountChange, onDeleteAtZero = onDelete)
+        AmountStepper(
+            amount = balls.amount,
+            onAmountChange = onAmountChange,
+            onDeleteAtZero = onDelete,
+        )
     }
 }
 
