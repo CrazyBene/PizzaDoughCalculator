@@ -15,17 +15,25 @@ import io.github.crazybene.pizzadoughcalculator.domain.DoughBalls
 import io.github.crazybene.pizzadoughcalculator.domain.grams
 import io.github.crazybene.pizzadoughcalculator.presentation.awaitResources
 import io.github.crazybene.pizzadoughcalculator.presentation.setContentAndLoadResources
+import io.github.crazybene.pizzadoughcalculator.resources.Res
+import io.github.crazybene.pizzadoughcalculator.resources.add_size
+import io.github.crazybene.pizzadoughcalculator.resources.delete_size
+import io.github.crazybene.pizzadoughcalculator.resources.increase_amount
+import io.github.crazybene.pizzadoughcalculator.resources.size_big
+import io.github.crazybene.pizzadoughcalculator.resources.size_normal
+import io.github.crazybene.pizzadoughcalculator.resources.size_small_sheet
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.jetbrains.compose.resources.getString
 
 class DoughSizesTest {
     @Test
     fun `shows the built-in sizes`() = runComposeUiTest {
         showDoughSizes(CalculatorInput())
 
-        onNodeWithText("Normal").assertExists()
-        onNodeWithText("Big/Bigger Crust").assertExists()
-        onNodeWithText("Sheet (2/3)").assertExists()
+        onNodeWithText(getString(Res.string.size_normal)).assertExists()
+        onNodeWithText(getString(Res.string.size_big)).assertExists()
+        onNodeWithText(getString(Res.string.size_small_sheet)).assertExists()
     }
 
     @Test
@@ -33,13 +41,13 @@ class DoughSizesTest {
         var input by mutableStateOf(CalculatorInput())
         showDoughSizes({ input }, onAddCustomSize = { input = input.addCustomSize() })
 
-        onNodeWithText("Add dough").performClick()
-        onNodeWithText("Add dough").performClick()
+        onNodeWithText(getString(Res.string.add_size)).performClick()
+        onNodeWithText(getString(Res.string.add_size)).performClick()
         awaitResources()
 
         assertEquals(2, input.customSizes.size)
         // A new size starts at amount 0, so its minus shows as delete.
-        onAllNodesWithContentDescription("Delete dough").assertCountEquals(2)
+        onAllNodesWithContentDescription(getString(Res.string.delete_size)).assertCountEquals(2)
     }
 
     @Test
@@ -53,7 +61,7 @@ class DoughSizesTest {
         var input by mutableStateOf(CalculatorInput(customSizes = sizes))
         showDoughSizes({ input }, onRemoveCustomSize = { input = input.removeCustomSize(it) })
 
-        onAllNodesWithContentDescription("Delete dough")[1].performClick()
+        onAllNodesWithContentDescription(getString(Res.string.delete_size))[1].performClick()
         awaitResources()
 
         assertEquals(listOf(sizes[0], sizes[2]), input.customSizes)
@@ -75,7 +83,7 @@ class DoughSizesTest {
             )
         }
 
-        val plusButtons = onAllNodesWithContentDescription("Increase amount")
+        val plusButtons = onAllNodesWithContentDescription(getString(Res.string.increase_amount))
         plusButtons[0].performClick()
         plusButtons[1].performClick()
         plusButtons[2].performClick()

@@ -9,24 +9,29 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import io.github.crazybene.pizzadoughcalculator.domain.Ratio
 import io.github.crazybene.pizzadoughcalculator.domain.Ratios
 import io.github.crazybene.pizzadoughcalculator.presentation.setContentAndLoadResources
+import io.github.crazybene.pizzadoughcalculator.resources.Res
+import io.github.crazybene.pizzadoughcalculator.resources.default_ratio_hint
+import io.github.crazybene.pizzadoughcalculator.resources.reset_to_default
+import io.github.crazybene.pizzadoughcalculator.resources.water_ratio
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.jetbrains.compose.resources.getString
 
 class RatioSettingsTest {
     @Test
     fun `shows no hint or reset at the defaults`() = runComposeUiTest {
         showRatioSettings(Ratios()) {}
 
-        onNodeWithText("Water ratio").assertExists()
-        onNodeWithText("Default: 57 %").assertDoesNotExist()
-        onNodeWithContentDescription("Reset to default").assertDoesNotExist()
+        onNodeWithText(getString(Res.string.water_ratio)).assertExists()
+        onNodeWithText(getString(Res.string.default_ratio_hint, "57")).assertDoesNotExist()
+        onNodeWithContentDescription(getString(Res.string.reset_to_default)).assertDoesNotExist()
     }
 
     @Test
     fun `shows the default as hint when a ratio differs`() = runComposeUiTest {
         showRatioSettings(Ratios(water = Ratio(65_00))) {}
 
-        onNodeWithText("Default: 57 %").assertExists()
+        onNodeWithText(getString(Res.string.default_ratio_hint, "57")).assertExists()
     }
 
     @Test
@@ -34,7 +39,7 @@ class RatioSettingsTest {
         var changed: Ratios? = null
         showRatioSettings(Ratios(water = Ratio(65_00), salt = Ratio(3_00))) { changed = it }
 
-        onAllNodesWithContentDescription("Reset to default")[0].performClick()
+        onAllNodesWithContentDescription(getString(Res.string.reset_to_default))[0].performClick()
 
         assertEquals(Ratios(salt = Ratio(3_00)), changed)
     }

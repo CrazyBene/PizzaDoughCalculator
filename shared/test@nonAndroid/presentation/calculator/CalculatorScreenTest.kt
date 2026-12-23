@@ -15,6 +15,13 @@ import io.github.crazybene.pizzadoughcalculator.data.CalculatorInputRepository
 import io.github.crazybene.pizzadoughcalculator.domain.CalculatorInput
 import io.github.crazybene.pizzadoughcalculator.presentation.awaitResources
 import io.github.crazybene.pizzadoughcalculator.presentation.setContentAndLoadResources
+import io.github.crazybene.pizzadoughcalculator.resources.Res
+import io.github.crazybene.pizzadoughcalculator.resources.dough_title
+import io.github.crazybene.pizzadoughcalculator.resources.grams
+import io.github.crazybene.pizzadoughcalculator.resources.increase_amount
+import io.github.crazybene.pizzadoughcalculator.resources.ratios_title
+import io.github.crazybene.pizzadoughcalculator.resources.title
+import io.github.crazybene.pizzadoughcalculator.resources.water_ratio
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -27,6 +34,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import org.jetbrains.compose.resources.getString
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CalculatorScreenTest {
@@ -52,8 +60,8 @@ class CalculatorScreenTest {
         val viewModel = CalculatorViewModel(FakeRepository(flow { awaitCancellation() }))
         setContentAndLoadResources { CalculatorScreen(viewModel) }
 
-        onNodeWithText("Pizza Dough Calculator").assertDoesNotExist()
-        onNodeWithText("Dough").assertDoesNotExist()
+        onNodeWithText(getString(Res.string.title)).assertDoesNotExist()
+        onNodeWithText(getString(Res.string.dough_title)).assertDoesNotExist()
     }
 
     @Test
@@ -82,12 +90,12 @@ class CalculatorScreenTest {
     @Test
     fun `ratios start collapsed and open on click`() = runComposeUiTest {
         showCalculatorScreen()
-        onNodeWithText("Water ratio").assertDoesNotExist()
+        onNodeWithText(getString(Res.string.water_ratio)).assertDoesNotExist()
 
-        onNodeWithText("Ratios").performClick()
+        onNodeWithText(getString(Res.string.ratios_title)).performClick()
         awaitResources()
 
-        onNodeWithText("Water ratio").assertExists()
+        onNodeWithText(getString(Res.string.water_ratio)).assertExists()
     }
 
     @Test
@@ -97,25 +105,25 @@ class CalculatorScreenTest {
         setContentAndLoadResources {
             CalculatorScreen(viewModel, windowSizeClass = windowSizeClass)
         }
-        onNodeWithText("Ratios").performClick()
+        onNodeWithText(getString(Res.string.ratios_title)).performClick()
 
         windowSizeClass = windowOfWidth(900f)
         awaitResources()
 
         onNodeWithTag(WideLayoutTag).assertExists()
-        onNodeWithText("Water ratio").assertExists()
+        onNodeWithText(getString(Res.string.water_ratio)).assertExists()
     }
 
     @Test
     fun `changing an amount updates the ingredients`() = runComposeUiTest {
         showCalculatorScreen()
-        onNodeWithText("110 g").assertDoesNotExist()
+        onNodeWithText(getString(Res.string.grams, "110")).assertDoesNotExist()
 
         // The first "Increase amount" belongs to the normal size: one 180 g ball needs 110 g flour.
-        onAllNodesWithContentDescription("Increase amount")[0].performClick()
+        onAllNodesWithContentDescription(getString(Res.string.increase_amount))[0].performClick()
         awaitResources()
 
-        onNodeWithText("110 g").assertExists()
+        onNodeWithText(getString(Res.string.grams, "110")).assertExists()
     }
 
     /** The same breakpoints `currentWindowAdaptiveInfoV2` uses. */

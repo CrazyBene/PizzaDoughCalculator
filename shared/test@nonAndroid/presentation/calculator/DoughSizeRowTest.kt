@@ -12,9 +12,15 @@ import io.github.crazybene.pizzadoughcalculator.domain.DoughBalls
 import io.github.crazybene.pizzadoughcalculator.domain.grams
 import io.github.crazybene.pizzadoughcalculator.presentation.awaitResources
 import io.github.crazybene.pizzadoughcalculator.presentation.setContentAndLoadResources
+import io.github.crazybene.pizzadoughcalculator.resources.Res
+import io.github.crazybene.pizzadoughcalculator.resources.decrease_amount
+import io.github.crazybene.pizzadoughcalculator.resources.delete_size
+import io.github.crazybene.pizzadoughcalculator.resources.grams
+import io.github.crazybene.pizzadoughcalculator.resources.increase_amount
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.jetbrains.compose.resources.getString
 
 class DoughSizeRowTest {
     @Test
@@ -28,7 +34,7 @@ class DoughSizeRowTest {
         }
 
         onNodeWithText("Normal").assertExists()
-        onNodeWithText("180 g").assertExists()
+        onNodeWithText(getString(Res.string.grams, "180")).assertExists()
         onNodeWithText("4").assertExists()
     }
 
@@ -43,9 +49,9 @@ class DoughSizeRowTest {
             )
         }
 
-        onNodeWithContentDescription("Increase amount").performClick()
-        onNodeWithContentDescription("Increase amount").performClick()
-        onNodeWithContentDescription("Decrease amount").performClick()
+        onNodeWithContentDescription(getString(Res.string.increase_amount)).performClick()
+        onNodeWithContentDescription(getString(Res.string.increase_amount)).performClick()
+        onNodeWithContentDescription(getString(Res.string.decrease_amount)).performClick()
 
         assertEquals(5, amount)
     }
@@ -61,9 +67,9 @@ class DoughSizeRowTest {
             )
         }
 
-        onNodeWithContentDescription("Decrease amount").assertIsNotEnabled()
+        onNodeWithContentDescription(getString(Res.string.decrease_amount)).assertIsNotEnabled()
         amount = DoughBalls.MAX_AMOUNT
-        onNodeWithContentDescription("Increase amount").assertIsNotEnabled()
+        onNodeWithContentDescription(getString(Res.string.increase_amount)).assertIsNotEnabled()
     }
 
     @Test
@@ -79,11 +85,11 @@ class DoughSizeRowTest {
             )
         }
 
-        onNodeWithContentDescription("Delete dough").assertDoesNotExist()
-        onNodeWithContentDescription("Decrease amount").performClick()
+        onNodeWithContentDescription(getString(Res.string.delete_size)).assertDoesNotExist()
+        onNodeWithContentDescription(getString(Res.string.decrease_amount)).performClick()
         awaitResources()
-        onNodeWithContentDescription("Decrease amount").assertDoesNotExist()
-        onNodeWithContentDescription("Delete dough").performClick()
+        onNodeWithContentDescription(getString(Res.string.decrease_amount)).assertDoesNotExist()
+        onNodeWithContentDescription(getString(Res.string.delete_size)).performClick()
 
         assertEquals(0, amount)
         assertTrue(deleted)
