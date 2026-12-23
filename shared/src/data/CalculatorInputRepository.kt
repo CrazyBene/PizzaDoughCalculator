@@ -1,6 +1,6 @@
 package io.github.crazybene.pizzadoughcalculator.data
 
-import androidx.datastore.core.DataStoreFactory
+import androidx.datastore.core.DataStore
 import androidx.datastore.core.Storage
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import io.github.crazybene.pizzadoughcalculator.domain.CalculatorInput
@@ -39,11 +39,9 @@ internal class DataStoreCalculatorInputRepository(
     private val saveDelay: Duration = 400.milliseconds,
 ) : CalculatorInputRepository {
     private val dataStore =
-        DataStoreFactory.create(
-            storage = storage,
-            corruptionHandler = ReplaceFileCorruptionHandler { CalculatorInput() },
-            scope = scope,
-        )
+        DataStore.Builder(storage, scope.coroutineContext)
+            .setCorruptionHandler(ReplaceFileCorruptionHandler { CalculatorInput() })
+            .build()
 
     private val waiting = MutableStateFlow<CalculatorInput?>(null)
     private val writeLock = Mutex()
