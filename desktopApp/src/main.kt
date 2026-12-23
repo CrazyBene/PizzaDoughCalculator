@@ -7,6 +7,11 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.v2.Window
 import androidx.compose.ui.window.v2.rememberWindowStateWithBounds
 import io.github.crazybene.pizzadoughcalculator.data.calculatorInputRepository
+import io.github.crazybene.pizzadoughcalculator.resources.Res
+import io.github.crazybene.pizzadoughcalculator.resources.app_icon
+import io.github.crazybene.pizzadoughcalculator.resources.title
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.system.exitProcess
 import kotlinx.coroutines.runBlocking
 
@@ -17,7 +22,8 @@ fun main() {
         Window(
             onCloseRequest = ::exitApplication,
             state = rememberWindowStateWithBounds(initialSize = DpSize(1024.dp, 768.dp)),
-            title = "PizzaDoughCalculator",
+            title = stringResource(Res.string.title),
+            icon = painterResource(Res.drawable.app_icon),
             minSize = DpSize(360.dp, 600.dp),
         ) {
             App(repository)
