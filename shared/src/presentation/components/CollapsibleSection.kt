@@ -22,6 +22,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.crazybene.pizzadoughcalculator.resources.Res
 import io.github.crazybene.pizzadoughcalculator.resources.collapse_section
@@ -50,8 +54,22 @@ fun CollapsibleSection(
                                 if (expanded) Res.string.collapse_section
                                 else Res.string.expand_section,
                             ),
+                        role = Role.Button,
                     ) {
                         onExpandedChange(!expanded)
+                    }
+                    .semantics {
+                        if (expanded) {
+                            collapse {
+                                onExpandedChange(false)
+                                true
+                            }
+                        } else {
+                            expand {
+                                onExpandedChange(true)
+                                true
+                            }
+                        }
                     }
                     .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
