@@ -3,8 +3,7 @@ package io.github.crazybene.pizzadoughcalculator.presentation.components
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -21,18 +20,21 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import io.github.crazybene.pizzadoughcalculator.presentation.format.InputFormat
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 
 /**
  * A text field for a number of type [T], written and read with [format].
  *
- * Keystrokes that [InputFormat.parseOrNull] rejects never show up, so the text always stands for a
- * valid value, which goes to [onValueChange]. A new [value] from outside (e.g. "reset to default")
- * replaces the text, unless the text already stands for it: `57,` stays while typing instead of
- * jumping back to `57`.
+ * The text in [state] is the source of truth while editing: every valid text goes to
+ * [onValueChange], but nothing flows back, so a value that arrives late can't undo newer typing
+ * (Google's "conforming approach" for state-based text fields). To change the text from outside,
+ * e.g. "reset to default", set it on [state]. Keystrokes that [InputFormat.parseOrNull] rejects
+ * never show up.
  */
 @Composable
 fun <T> NumberField(
-    value: T,
+    state: TextFieldState,
     format: InputFormat<T>,
     onValueChange: (T) -> Unit,
     suffix: String,
@@ -41,19 +43,14 @@ fun <T> NumberField(
     leadingIcon: @Composable (() -> Unit)? = null,
     supportingText: @Composable (() -> Unit)? = null,
 ) {
-    val state = rememberTextFieldState(initialText = format.format(value))
     val currentOnValueChange by rememberUpdatedState(onValueChange)
     val focusManager = LocalFocusManager.current
 
-    LaunchedEffect(value, format) {
-        if (format.parseOrNull(state.text) != value) {
-            state.setTextAndPlaceCursorAtEnd(format.format(value))
-        }
-        snapshotFlow { state.text.toString() }
-            .collect { text ->
-                val parsed = format.parseOrNull(text)
-                if (parsed != null && parsed != value) currentOnValueChange(parsed)
-            }
+    LaunchedEffect(state, format) {
+        snapshotFlow { format.parseOrNull(state.text) }
+            .filterNotNull()
+            .distinctUntilChanged()
+            .collect { currentOnValueChange(it) }
     }
 
     OutlinedTextField(

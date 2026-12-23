@@ -1,10 +1,17 @@
 package io.github.crazybene.pizzadoughcalculator.presentation.calculator
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import io.github.crazybene.pizzadoughcalculator.domain.Ratio
 import io.github.crazybene.pizzadoughcalculator.domain.Ratios
@@ -40,12 +47,36 @@ class RatioSettingsTest {
         showRatioSettings(Ratios(water = Ratio(65_00), salt = Ratio(3_00))) { changed = it }
 
         onAllNodesWithContentDescription(getString(Res.string.reset_to_default))[0].performClick()
+        waitForIdle()
 
         assertEquals(Ratios(salt = Ratio(3_00)), changed)
+        waterField().assertTextContains("57")
     }
+
+    @Test
+    fun `ratios that arrive late don't undo newer typing`() = runComposeUiTest {
+        var ratios by mutableStateOf(Ratios())
+        // The owner applies changes later, like on a slow frame.
+        showRatioSettings({ ratios }) {}
+
+        waterField().performTextReplacement("1")
+        waterField().performTextInput("2")
+        waitForIdle()
+        ratios = Ratios(water = Ratio(1_00))
+        waitForIdle()
+
+        waterField().assertTextContains("12")
+    }
+
+    private fun ComposeUiTest.waterField() = onAllNodes(hasSetTextAction())[0]
 
     private suspend fun ComposeUiTest.showRatioSettings(
         ratios: Ratios,
         onRatiosChange: (Ratios) -> Unit,
-    ) = setContentAndLoadResources { RatioSettings(ratios, onRatiosChange) }
+    ) = showRatioSettings({ ratios }, onRatiosChange)
+
+    private suspend fun ComposeUiTest.showRatioSettings(
+        ratios: () -> Ratios,
+        onRatiosChange: (Ratios) -> Unit,
+    ) = setContentAndLoadResources { RatioSettings(ratios(), onRatiosChange) }
 }

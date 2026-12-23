@@ -1,10 +1,10 @@
 package io.github.crazybene.pizzadoughcalculator.presentation.components
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextInput
@@ -19,98 +19,69 @@ class NumberFieldTest {
     private val format = PercentFormat(decimalSeparator = ',')
 
     @Test
-    fun `shows the value formatted`() = runComposeUiTest {
-        setContent {
-            NumberField(
-                value = Ratio(57_50),
-                format = format,
-                onValueChange = {},
-                suffix = "%",
-                modifier = Modifier.testTag("field"),
-            )
-        }
+    fun `shows the text of its state`() = runComposeUiTest {
+        showNumberField(TextFieldState("57,5"))
 
         onNodeWithTag("field").assertTextEquals("57,5", "%", includeEditableText = true)
     }
 
     @Test
     fun `valid input is passed on as a value`() = runComposeUiTest {
-        var value by mutableStateOf(Ratio(0))
-        setContent {
-            NumberField(
-                value = value,
-                format = format,
-                onValueChange = { value = it },
-                suffix = "%",
-                modifier = Modifier.testTag("field"),
-            )
-        }
+        val values = showNumberField(TextFieldState("0"))
 
         onNodeWithTag("field").performTextReplacement("65,5")
         waitForIdle()
 
-        assertEquals(Ratio(65_50), value)
+        assertEquals(Ratio(65_50), values.last())
     }
 
     @Test
     fun `invalid keystrokes are rejected`() = runComposeUiTest {
-        var value by mutableStateOf(Ratio(5_00))
-        setContent {
-            NumberField(
-                value = value,
-                format = format,
-                onValueChange = { value = it },
-                suffix = "%",
-                modifier = Modifier.testTag("field"),
-            )
-        }
+        val values = showNumberField(TextFieldState("5"))
 
         onNodeWithTag("field").performTextInput("x")
         onNodeWithTag("field").performTextReplacement("0,765")
         waitForIdle()
 
         onNodeWithTag("field").assertTextEquals("5", "%", includeEditableText = true)
-        assertEquals(Ratio(5_00), value)
+        assertEquals(listOf(Ratio(5_00)), values)
     }
 
     @Test
     fun `partial input stays while typing`() = runComposeUiTest {
-        var value by mutableStateOf(Ratio(0))
-        setContent {
-            NumberField(
-                value = value,
-                format = format,
-                onValueChange = { value = it },
-                suffix = "%",
-                modifier = Modifier.testTag("field"),
-            )
-        }
+        val values = showNumberField(TextFieldState("0"))
 
         onNodeWithTag("field").performTextReplacement("57,")
         waitForIdle()
 
         onNodeWithTag("field").assertTextEquals("57,", "%", includeEditableText = true)
-        assertEquals(Ratio(57_00), value)
+        assertEquals(Ratio(57_00), values.last())
     }
 
     @Test
-    fun `a value from outside replaces the text`() = runComposeUiTest {
-        var value by mutableStateOf(Ratio(0))
+    fun `text set from outside is passed on like typing`() = runComposeUiTest {
+        val state = TextFieldState("65")
+        val values = showNumberField(state)
+
+        state.setTextAndPlaceCursorAtEnd("57")
+        waitForIdle()
+
+        onNodeWithTag("field").assertTextEquals("57", "%", includeEditableText = true)
+        assertEquals(Ratio(57_00), values.last())
+    }
+
+    /** Shows a field on [state] and returns every value it passes on. */
+    private fun ComposeUiTest.showNumberField(state: TextFieldState): List<Ratio> {
+        val values = mutableListOf<Ratio>()
         setContent {
             NumberField(
-                value = value,
+                state = state,
                 format = format,
-                onValueChange = { value = it },
+                onValueChange = { values += it },
                 suffix = "%",
                 modifier = Modifier.testTag("field"),
             )
         }
-
-        onNodeWithTag("field").performTextReplacement("65")
-        waitForIdle()
-        value = Ratio(57_00)
-        waitForIdle()
-
-        onNodeWithTag("field").assertTextEquals("57", "%", includeEditableText = true)
+        return values
     }
 }

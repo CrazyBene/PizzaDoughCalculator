@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -81,7 +82,7 @@ fun CustomDoughSizeRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         NumberField(
-            value = balls.weight,
+            state = rememberTextFieldState(initialText = WholeGramsFormat.format(balls.weight)),
             format = WholeGramsFormat,
             onValueChange = onWeightChange,
             suffix = stringResource(Res.string.gram_unit),

@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -97,6 +99,7 @@ private fun RatioField(
     modifier: Modifier = Modifier,
 ) {
     val format = rememberFormats().percent
+    val state = rememberTextFieldState(initialText = format.format(value))
     val isDefault = value == default
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
@@ -104,7 +107,7 @@ private fun RatioField(
             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
         )
         NumberField(
-            value = value,
+            state = state,
             format = format,
             onValueChange = onValueChange,
             suffix = "%",
@@ -114,7 +117,9 @@ private fun RatioField(
                 if (isDefault) null
                 else {
                     {
-                        IconButton(onClick = { onValueChange(default) }) {
+                        IconButton(
+                            onClick = { state.setTextAndPlaceCursorAtEnd(format.format(default)) },
+                        ) {
                             Icon(
                                 painter = painterResource(Res.drawable.ic_restart),
                                 contentDescription = stringResource(Res.string.reset_to_default),
