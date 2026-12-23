@@ -110,7 +110,7 @@ private fun RatioField(
                         Modifier.fillMaxWidth()
                             .then(
                                 if (isDefault) Modifier.alpha(0f).clearAndSetSemantics {}
-                                else Modifier
+                                else Modifier,
                             ),
                     textAlign = TextAlign.End,
                     maxLines = 1,

@@ -59,7 +59,11 @@ fun <T> NumberField(
     OutlinedTextField(
         state = state,
         modifier = modifier,
-        textStyle = LocalTextStyle.current.copy(textAlign = TextAlign.End, lineHeight = TextUnit.Unspecified),
+        textStyle =
+            LocalTextStyle.current.copy(
+                textAlign = TextAlign.End,
+                lineHeight = TextUnit.Unspecified,
+            ),
         leadingIcon = leadingIcon,
         suffix = { Text(suffix) },
         supportingText = supportingText,
