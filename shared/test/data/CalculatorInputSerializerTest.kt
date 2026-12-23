@@ -6,6 +6,8 @@ import io.github.crazybene.pizzadoughcalculator.domain.DoughBalls
 import io.github.crazybene.pizzadoughcalculator.domain.grams
 import kotlinx.coroutines.test.runTest
 import okio.Buffer
+import okio.Sink
+import okio.buffer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -19,6 +21,16 @@ class CalculatorInputSerializerTest {
         CalculatorInputSerializer.writeTo(input, buffer)
 
         assertEquals(input, CalculatorInputSerializer.readFrom(buffer))
+    }
+
+    @Test
+    fun `written input reaches the file without waiting for DataStore to flush`() = runTest {
+        val input = CalculatorInput(normalSize = DoughBalls(weight = 180.grams, amount = 4))
+        val file = Buffer()
+
+        CalculatorInputSerializer.writeTo(input, (file as Sink).buffer())
+
+        assertEquals(input, CalculatorInputSerializer.readFrom(file))
     }
 
     @Test

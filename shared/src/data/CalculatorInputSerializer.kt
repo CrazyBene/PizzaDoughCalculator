@@ -24,5 +24,6 @@ object CalculatorInputSerializer : OkioSerializer<CalculatorInput> {
 
     override suspend fun writeTo(t: CalculatorInput, sink: BufferedSink) {
         sink.writeUtf8(CalculatorInputJson.encode(t))
+        sink.flush()
     }
 }
