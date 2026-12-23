@@ -4,6 +4,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ComposeUiTestConfig
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -31,7 +33,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.jetbrains.compose.resources.getString
@@ -45,9 +47,11 @@ class CalculatorScreenTest {
         override suspend fun flush() {}
     }
 
+    private val dispatcher = StandardTestDispatcher()
+
     @BeforeTest
     fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
+        Dispatchers.setMain(dispatcher)
     }
 
     @AfterTest
@@ -56,7 +60,7 @@ class CalculatorScreenTest {
     }
 
     @Test
-    fun `shows nothing while the input loads`() = runComposeUiTest {
+    fun `shows nothing while the input loads`() = runScreenTest {
         val viewModel = CalculatorViewModel(FakeRepository(flow { awaitCancellation() }))
         setContentAndLoadResources { CalculatorScreen(viewModel) }
 
@@ -65,7 +69,7 @@ class CalculatorScreenTest {
     }
 
     @Test
-    fun `compact width shows the narrow layout`() = runComposeUiTest {
+    fun `compact width shows the narrow layout`() = runScreenTest {
         showCalculatorScreen(widthDp = 400f)
 
         onNodeWithTag(NarrowLayoutTag).assertExists()
@@ -73,14 +77,14 @@ class CalculatorScreenTest {
     }
 
     @Test
-    fun `medium width still shows the narrow layout`() = runComposeUiTest {
+    fun `medium width still shows the narrow layout`() = runScreenTest {
         showCalculatorScreen(widthDp = 839f)
 
         onNodeWithTag(NarrowLayoutTag).assertExists()
     }
 
     @Test
-    fun `expanded width shows the wide layout`() = runComposeUiTest {
+    fun `expanded width shows the wide layout`() = runScreenTest {
         showCalculatorScreen(widthDp = 840f)
 
         onNodeWithTag(WideLayoutTag).assertExists()
@@ -88,7 +92,7 @@ class CalculatorScreenTest {
     }
 
     @Test
-    fun `ratios start collapsed and open on click`() = runComposeUiTest {
+    fun `ratios start collapsed and open on click`() = runScreenTest {
         showCalculatorScreen()
         onNodeWithText(getString(Res.string.water_ratio)).assertDoesNotExist()
 
@@ -99,7 +103,7 @@ class CalculatorScreenTest {
     }
 
     @Test
-    fun `open ratios stay open when the layout changes`() = runComposeUiTest {
+    fun `open ratios stay open when the layout changes`() = runScreenTest {
         var windowSizeClass by mutableStateOf(windowOfWidth(400f))
         val viewModel = loadedViewModel()
         setContentAndLoadResources {
@@ -115,7 +119,7 @@ class CalculatorScreenTest {
     }
 
     @Test
-    fun `changing an amount updates the ingredients`() = runComposeUiTest {
+    fun `changing an amount updates the ingredients`() = runScreenTest {
         showCalculatorScreen()
         onNodeWithText(getString(Res.string.grams, "110")).assertDoesNotExist()
 
@@ -125,6 +129,10 @@ class CalculatorScreenTest {
 
         onNodeWithText(getString(Res.string.grams, "110")).assertExists()
     }
+
+    @OptIn(ExperimentalTestApi::class)
+    private fun runScreenTest(block: suspend ComposeUiTest.() -> Unit) =
+        runComposeUiTest(ComposeUiTestConfig(effectContext = dispatcher), block)
 
     /** The same breakpoints `currentWindowAdaptiveInfoV2` uses. */
     private fun windowOfWidth(widthDp: Float) =
