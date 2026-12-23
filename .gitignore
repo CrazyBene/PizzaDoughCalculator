@@ -7,3 +7,12 @@ local.properties
 # IntelliJ module files and OS clutter
 *.iml
 .DS_Store
+
+# Android release signing: key and passwords stay out of git
+keystore.properties
+*.keystore
+*.jks
+# Built or signed apps belong in build/
+*.apk
+*.aab
+*.idsig
