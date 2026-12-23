@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
@@ -58,7 +59,11 @@ internal class DataStoreCalculatorInputRepository(
         }
     }
 
-    override val input: Flow<CalculatorInput> = dataStore.data
+    override val input: Flow<CalculatorInput> =
+        dataStore.data.catch {
+            if (it !is IOException) throw it
+            emit(CalculatorInputSerializer.defaultValue)
+        }
 
     override fun save(input: CalculatorInput) {
         waiting.value = input

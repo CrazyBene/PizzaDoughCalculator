@@ -19,6 +19,7 @@ import okio.ForwardingFileSystem
 import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
+import okio.Source
 import okio.fakefilesystem.FakeFileSystem
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -140,9 +141,35 @@ class DataStoreCalculatorInputRepositoryTest {
         assertEquals(input, storedInput())
     }
 
-    /** Fails every write while [broken], like a full disk or a folder without write access. */
+    @Test
+    fun `an unreadable file gives the default input instead of failing`() = runTest {
+        val disk = BrokenFileSystem(fileSystem)
+        val repository =
+            DataStoreCalculatorInputRepository(
+                OkioStorage(disk, CalculatorInputSerializer, producePath = { path }),
+                backgroundScope,
+            )
+        fileSystem.createDirectories(path.parent!!)
+        fileSystem.write(path) { writeUtf8("{}") }
+
+        disk.broken = true
+
+        assertEquals(CalculatorInput(), repository.input.first())
+    }
+
+    /** Fails every read and write while [broken], like a full disk or a folder without access. */
     private class BrokenFileSystem(delegate: FileSystem) : ForwardingFileSystem(delegate) {
         var broken = false
+
+        override fun source(file: Path): Source {
+            if (broken) throw IOException("No access")
+            return super.source(file)
+        }
+
+        override fun openReadOnly(file: Path): FileHandle {
+            if (broken) throw IOException("No access")
+            return super.openReadOnly(file)
+        }
 
         override fun openReadWrite(
             file: Path,
