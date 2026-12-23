@@ -2,7 +2,6 @@ package io.github.crazybene.pizzadoughcalculator.presentation.calculator
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,6 +37,9 @@ import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_EXPANDED_L
 import io.github.crazybene.pizzadoughcalculator.data.CalculatorInputRepository
 import io.github.crazybene.pizzadoughcalculator.domain.CalculatorInput
 import io.github.crazybene.pizzadoughcalculator.domain.DoughBalls
+import io.github.crazybene.pizzadoughcalculator.domain.Ingredients
+import io.github.crazybene.pizzadoughcalculator.domain.Ratios
+import io.github.crazybene.pizzadoughcalculator.domain.Weight
 import io.github.crazybene.pizzadoughcalculator.domain.grams
 import io.github.crazybene.pizzadoughcalculator.presentation.components.CollapsibleSection
 import io.github.crazybene.pizzadoughcalculator.presentation.components.Section
@@ -88,64 +90,58 @@ fun CalculatorScreen(
         ) {
             AppTitle(modifier = Modifier.fillMaxWidth())
             if (wide) {
-                WideLayout(
-                    state = loaded,
-                    viewModel = viewModel,
-                    ratiosExpanded = ratiosExpanded,
-                    onRatiosExpandedChange = { ratiosExpanded = it },
+                Row(
                     modifier = Modifier.testTag(WideLayoutTag),
-                )
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    DoughSection(
+                        input = loaded.input,
+                        onNormalAmountChange = viewModel::setNormalAmount,
+                        onBigAmountChange = viewModel::setBigAmount,
+                        onSmallSheetAmountChange = viewModel::setSmallSheetAmount,
+                        onCustomSizeWeightChange = viewModel::setCustomSizeWeight,
+                        onCustomSizeAmountChange = viewModel::setCustomSizeAmount,
+                        onRemoveCustomSize = viewModel::removeCustomSize,
+                        onAddCustomSize = viewModel::addCustomSize,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        RatiosSection(
+                            ratios = loaded.input.ratios,
+                            onRatiosChange = viewModel::setRatios,
+                            expanded = ratiosExpanded,
+                            onExpandedChange = { ratiosExpanded = it },
+                        )
+                        IngredientsSection(loaded.ingredients)
+                    }
+                }
             } else {
-                NarrowLayout(
-                    state = loaded,
-                    viewModel = viewModel,
-                    ratiosExpanded = ratiosExpanded,
-                    onRatiosExpandedChange = { ratiosExpanded = it },
+                Column(
                     modifier = Modifier.testTag(NarrowLayoutTag),
-                )
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    DoughSection(
+                        input = loaded.input,
+                        onNormalAmountChange = viewModel::setNormalAmount,
+                        onBigAmountChange = viewModel::setBigAmount,
+                        onSmallSheetAmountChange = viewModel::setSmallSheetAmount,
+                        onCustomSizeWeightChange = viewModel::setCustomSizeWeight,
+                        onCustomSizeAmountChange = viewModel::setCustomSizeAmount,
+                        onRemoveCustomSize = viewModel::removeCustomSize,
+                        onAddCustomSize = viewModel::addCustomSize,
+                    )
+                    RatiosSection(
+                        ratios = loaded.input.ratios,
+                        onRatiosChange = viewModel::setRatios,
+                        expanded = ratiosExpanded,
+                        onExpandedChange = { ratiosExpanded = it },
+                    )
+                    IngredientsSection(loaded.ingredients)
+                }
             }
-        }
-    }
-}
-
-@Composable
-private fun NarrowLayout(
-    state: CalculatorState.Loaded,
-    viewModel: CalculatorViewModel,
-    ratiosExpanded: Boolean,
-    onRatiosExpandedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        DoughSection(state.input, viewModel)
-        RatiosSection(
-            state = state,
-            viewModel = viewModel,
-            expanded = ratiosExpanded,
-            onExpandedChange = onRatiosExpandedChange,
-        )
-        IngredientsSection(state, modifier = Modifier.fillMaxWidth())
-    }
-}
-
-@Composable
-private fun WideLayout(
-    state: CalculatorState.Loaded,
-    viewModel: CalculatorViewModel,
-    ratiosExpanded: Boolean,
-    onRatiosExpandedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Box(modifier = Modifier.weight(1f)) { DoughSection(state.input, viewModel) }
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            RatiosSection(
-                state = state,
-                viewModel = viewModel,
-                expanded = ratiosExpanded,
-                onExpandedChange = onRatiosExpandedChange,
-            )
-            IngredientsSection(state, modifier = Modifier.fillMaxWidth())
         }
     }
 }
@@ -166,46 +162,56 @@ private fun AppTitle(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun DoughSection(input: CalculatorInput, viewModel: CalculatorViewModel) {
-    Section(title = stringResource(Res.string.dough_title), modifier = Modifier.fillMaxWidth()) {
+private fun DoughSection(
+    input: CalculatorInput,
+    onNormalAmountChange: (Int) -> Unit,
+    onBigAmountChange: (Int) -> Unit,
+    onSmallSheetAmountChange: (Int) -> Unit,
+    onCustomSizeWeightChange: (id: Int, Weight) -> Unit,
+    onCustomSizeAmountChange: (id: Int, Int) -> Unit,
+    onRemoveCustomSize: (id: Int) -> Unit,
+    onAddCustomSize: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Section(title = stringResource(Res.string.dough_title), modifier = modifier.fillMaxWidth()) {
         DoughSizes(
             input = input,
-            onNormalAmountChange = viewModel::setNormalAmount,
-            onBigAmountChange = viewModel::setBigAmount,
-            onSmallSheetAmountChange = viewModel::setSmallSheetAmount,
-            onCustomSizeWeightChange = viewModel::setCustomSizeWeight,
-            onCustomSizeAmountChange = viewModel::setCustomSizeAmount,
-            onRemoveCustomSize = viewModel::removeCustomSize,
-            onAddCustomSize = viewModel::addCustomSize,
+            onNormalAmountChange = onNormalAmountChange,
+            onBigAmountChange = onBigAmountChange,
+            onSmallSheetAmountChange = onSmallSheetAmountChange,
+            onCustomSizeWeightChange = onCustomSizeWeightChange,
+            onCustomSizeAmountChange = onCustomSizeAmountChange,
+            onRemoveCustomSize = onRemoveCustomSize,
+            onAddCustomSize = onAddCustomSize,
         )
     }
 }
 
 @Composable
 private fun RatiosSection(
-    state: CalculatorState.Loaded,
-    viewModel: CalculatorViewModel,
+    ratios: Ratios,
+    onRatiosChange: (Ratios) -> Unit,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     CollapsibleSection(
         title = stringResource(Res.string.ratios_title),
         expanded = expanded,
         onExpandedChange = onExpandedChange,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     ) {
-        RatioSettings(
-            state.input.ratios,
-            viewModel::setRatios,
-            modifier = Modifier.padding(16.dp),
-        )
+        RatioSettings(ratios, onRatiosChange, modifier = Modifier.padding(16.dp))
     }
 }
 
 @Composable
-private fun IngredientsSection(state: CalculatorState.Loaded, modifier: Modifier = Modifier) {
-    Section(title = stringResource(Res.string.ingredients_title), modifier = modifier) {
-        IngredientList(state.ingredients)
+private fun IngredientsSection(ingredients: Ingredients, modifier: Modifier = Modifier) {
+    Section(
+        title = stringResource(Res.string.ingredients_title),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        IngredientList(ingredients)
     }
 }
 
