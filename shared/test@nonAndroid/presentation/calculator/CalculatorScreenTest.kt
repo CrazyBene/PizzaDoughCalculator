@@ -32,7 +32,9 @@ import kotlinx.coroutines.test.setMain
 class CalculatorScreenTest {
     private class FakeRepository(override val input: Flow<CalculatorInput>) :
         CalculatorInputRepository {
-        override suspend fun save(input: CalculatorInput) {}
+        override fun save(input: CalculatorInput) {}
+
+        override suspend fun flush() {}
     }
 
     @BeforeTest

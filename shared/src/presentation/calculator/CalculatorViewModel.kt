@@ -8,14 +8,10 @@ import io.github.crazybene.pizzadoughcalculator.domain.DoughCalculator
 import io.github.crazybene.pizzadoughcalculator.domain.Ingredients
 import io.github.crazybene.pizzadoughcalculator.domain.Ratios
 import io.github.crazybene.pizzadoughcalculator.domain.Weight
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 
 sealed interface CalculatorState {
     data object Loading : CalculatorState
@@ -25,14 +21,9 @@ sealed interface CalculatorState {
     }
 }
 
-class CalculatorViewModel(
-    private val repository: CalculatorInputRepository,
-    private val saveDelay: Duration = 400.milliseconds,
-) : ViewModel() {
+class CalculatorViewModel(private val repository: CalculatorInputRepository) : ViewModel() {
     val state: StateFlow<CalculatorState>
         field = MutableStateFlow<CalculatorState>(CalculatorState.Loading)
-
-    private var pendingSave: Job? = null
 
     init {
         viewModelScope.launch { state.value = CalculatorState.Loaded(repository.input.first()) }
@@ -63,10 +54,7 @@ class CalculatorViewModel(
     fun setRatios(ratios: Ratios) = update { it.copy(ratios = ratios) }
 
     fun saveNow() {
-        val loaded = state.value as? CalculatorState.Loaded ?: return
-        if (pendingSave?.isActive != true) return
-        pendingSave?.cancel()
-        pendingSave = viewModelScope.launch { repository.save(loaded.input) }
+        viewModelScope.launch { repository.flush() }
     }
 
     private fun update(transform: (CalculatorInput) -> CalculatorInput) {
@@ -74,10 +62,6 @@ class CalculatorViewModel(
         val input = transform(loaded.input)
         if (input == loaded.input) return
         state.value = CalculatorState.Loaded(input)
-        pendingSave?.cancel()
-        pendingSave = viewModelScope.launch {
-            delay(saveDelay)
-            repository.save(input)
-        }
+        repository.save(input)
     }
 }

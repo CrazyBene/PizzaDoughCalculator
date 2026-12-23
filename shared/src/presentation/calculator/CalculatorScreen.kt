@@ -218,7 +218,9 @@ internal fun CalculatorScreenPreview() {
                 override val input: Flow<CalculatorInput> =
                     flowOf(CalculatorInput(normalSize = DoughBalls(180.grams, amount = 4)))
 
-                override suspend fun save(input: CalculatorInput) {}
+                override fun save(input: CalculatorInput) {}
+
+                override suspend fun flush() {}
             },
         )
     }

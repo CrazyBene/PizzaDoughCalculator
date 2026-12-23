@@ -8,35 +8,36 @@ import io.github.crazybene.pizzadoughcalculator.domain.DoughCalculator
 import io.github.crazybene.pizzadoughcalculator.domain.Ratio
 import io.github.crazybene.pizzadoughcalculator.domain.Ratios
 import io.github.crazybene.pizzadoughcalculator.domain.grams
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CalculatorViewModelTest {
     private class FakeRepository(stored: CalculatorInput = CalculatorInput()) :
         CalculatorInputRepository {
         val saves = mutableListOf<CalculatorInput>()
-        private val stored = MutableStateFlow(stored)
+        var flushes = 0
 
-        override val input: StateFlow<CalculatorInput> = this.stored
+        override val input: StateFlow<CalculatorInput> = MutableStateFlow(stored)
 
-        override suspend fun save(input: CalculatorInput) {
+        override fun save(input: CalculatorInput) {
             saves += input
-            stored.value = input
+        }
+
+        override suspend fun flush() {
+            flushes++
         }
     }
 
@@ -89,38 +90,16 @@ class CalculatorViewModelTest {
     }
 
     @Test
-    fun `a change shows at once and is saved after the delay`() = runTest {
+    fun `a change shows at once and goes to the repository`() = runTest {
         val repository = FakeRepository()
-        val viewModel = CalculatorViewModel(repository, saveDelay = 400.milliseconds)
+        val viewModel = CalculatorViewModel(repository)
         runCurrent()
 
         viewModel.setNormalAmount(4)
+
         val changed = CalculatorInput(normalSize = DoughBalls(weight = 180.grams, amount = 4))
-
         assertEquals(changed, loadedInput(viewModel))
-        advanceTimeBy(399.milliseconds)
-        assertEquals(emptyList(), repository.saves)
-        advanceTimeBy(2.milliseconds)
         assertEquals(listOf(changed), repository.saves)
-    }
-
-    @Test
-    fun `quick changes are saved once, with the last one`() = runTest {
-        val repository = FakeRepository()
-        val viewModel = CalculatorViewModel(repository, saveDelay = 400.milliseconds)
-        runCurrent()
-
-        viewModel.setNormalAmount(1)
-        advanceTimeBy(300.milliseconds)
-        viewModel.setNormalAmount(2)
-        advanceTimeBy(300.milliseconds)
-        viewModel.setNormalAmount(3)
-        advanceUntilIdle()
-
-        assertEquals(
-            listOf(CalculatorInput(normalSize = DoughBalls(weight = 180.grams, amount = 3))),
-            repository.saves,
-        )
     }
 
     @Test
@@ -130,39 +109,19 @@ class CalculatorViewModelTest {
         runCurrent()
 
         viewModel.setNormalAmount(0)
-        advanceUntilIdle()
 
         assertEquals(emptyList(), repository.saves)
     }
 
     @Test
-    fun `save now saves a waiting change without the delay`() = runTest {
-        val repository = FakeRepository()
-        val viewModel = CalculatorViewModel(repository, saveDelay = 400.milliseconds)
-        runCurrent()
-
-        viewModel.setNormalAmount(4)
-        viewModel.saveNow()
-        runCurrent()
-
-        assertEquals(
-            listOf(CalculatorInput(normalSize = DoughBalls(weight = 180.grams, amount = 4))),
-            repository.saves,
-        )
-        advanceUntilIdle()
-        assertEquals(1, repository.saves.size)
-    }
-
-    @Test
-    fun `save now without a waiting change saves nothing`() = runTest {
+    fun `save now flushes the repository`() = runTest {
         val repository = FakeRepository()
         val viewModel = CalculatorViewModel(repository)
-        runCurrent()
 
         viewModel.saveNow()
-        advanceUntilIdle()
+        runCurrent()
 
-        assertEquals(emptyList(), repository.saves)
+        assertEquals(1, repository.flushes)
     }
 
     @Test

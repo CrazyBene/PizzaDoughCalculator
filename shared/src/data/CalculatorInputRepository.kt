@@ -4,13 +4,24 @@ import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.Storage
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import io.github.crazybene.pizzadoughcalculator.domain.CalculatorInput
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 interface CalculatorInputRepository {
     val input: Flow<CalculatorInput>
 
-    suspend fun save(input: CalculatorInput)
+    fun save(input: CalculatorInput)
+
+    suspend fun flush()
 }
 
 /**
@@ -24,7 +35,8 @@ interface CalculatorInputRepository {
  */
 internal class DataStoreCalculatorInputRepository(
     storage: Storage<CalculatorInput>,
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
+    private val saveDelay: Duration = 400.milliseconds,
 ) : CalculatorInputRepository {
     private val dataStore =
         DataStoreFactory.create(
@@ -33,9 +45,33 @@ internal class DataStoreCalculatorInputRepository(
             scope = scope,
         )
 
+    private val waiting = MutableStateFlow<CalculatorInput?>(null)
+    private val writeLock = Mutex()
+
+    init {
+        scope.launch {
+            waiting.filterNotNull().collectLatest {
+                delay(saveDelay)
+                writeWaiting()
+            }
+        }
+    }
+
     override val input: Flow<CalculatorInput> = dataStore.data
 
-    override suspend fun save(input: CalculatorInput) {
-        dataStore.updateData { input }
+    override fun save(input: CalculatorInput) {
+        waiting.value = input
+    }
+
+    override suspend fun flush() {
+        scope.launch { writeWaiting() }.join()
+    }
+
+    private suspend fun writeWaiting() {
+        writeLock.withLock {
+            val input = waiting.value ?: return
+            dataStore.updateData { input }
+            waiting.compareAndSet(expect = input, update = null)
+        }
     }
 }

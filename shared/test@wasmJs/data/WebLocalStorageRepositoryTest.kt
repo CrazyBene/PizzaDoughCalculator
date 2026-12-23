@@ -4,15 +4,15 @@ import androidx.datastore.core.okio.WebLocalStorage
 import io.github.crazybene.pizzadoughcalculator.domain.CalculatorInput
 import io.github.crazybene.pizzadoughcalculator.domain.DoughBalls
 import io.github.crazybene.pizzadoughcalculator.domain.grams
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.runTest
 import kotlin.io.encoding.Base64
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
 
 class WebLocalStorageRepositoryTest {
     private val key = "calculator-input-test.json"
@@ -38,7 +38,10 @@ class WebLocalStorageRepositoryTest {
     fun `saved input is in local storage`() = runTest {
         val input = CalculatorInput(normalSize = DoughBalls(weight = 180.grams, amount = 4))
 
-        repository().save(input)
+        val repository = repository()
+
+        repository.save(input)
+        repository.flush()
 
         // DataStore keeps the bytes Base64-encoded, because localStorage only holds text.
         val stored = assertNotNull(localStorageItem(key))
