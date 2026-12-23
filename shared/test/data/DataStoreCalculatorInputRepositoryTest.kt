@@ -7,11 +7,13 @@ import io.github.crazybene.pizzadoughcalculator.domain.grams
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import okio.FileHandle
 import okio.FileSystem
@@ -74,6 +76,22 @@ class DataStoreCalculatorInputRepositoryTest {
         advanceTimeBy(399.milliseconds)
         assertFalse(fileSystem.exists(path))
         advanceTimeBy(2.milliseconds)
+
+        assertEquals(input, storedInput())
+    }
+
+    @Test
+    fun `without a delay a save is written at once`() = runTest {
+        val input = CalculatorInput(normalSize = DoughBalls(weight = 180.grams, amount = 4))
+        val repository =
+            DataStoreCalculatorInputRepository(
+                OkioStorage(fileSystem, CalculatorInputSerializer, producePath = { path }),
+                backgroundScope,
+                saveDelay = Duration.ZERO,
+            )
+
+        repository.save(input)
+        runCurrent()
 
         assertEquals(input, storedInput())
     }
