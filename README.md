@@ -51,4 +51,4 @@ web. See the [changelog](CHANGELOG.md) for what changed in each version.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Bundled icons are under their own licenses, see [NOTICE.md](NOTICE.md).
