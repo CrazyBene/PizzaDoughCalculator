@@ -15,7 +15,6 @@ dependencies:
   - $libs.compose.material3.adaptive
   - $compose.ui
   - $compose.components.resources
-  - $compose.preview
   - $compose.hotReload.runtimeApi
   - $libs.androidx.lifecycle.viewmodel.compose
   - $libs.androidx.lifecycle.runtime.compose
