@@ -125,6 +125,11 @@ private fun AmountStepper(
             FilledTonalIconButton(
                 onClick = { onAmountChange(amount - 1) },
                 enabled = amount > 0,
+                colors =
+                    IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                    ),
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_remove),
