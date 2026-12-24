@@ -109,6 +109,7 @@ private fun AmountStepper(
     ) {
         if (amount == 0 && onDeleteAtZero != null) {
             FilledTonalIconButton(
+                shape = MaterialTheme.shapes.small,
                 onClick = onDeleteAtZero,
                 colors =
                     IconButtonDefaults.filledTonalIconButtonColors(
@@ -123,6 +124,7 @@ private fun AmountStepper(
             }
         } else {
             FilledTonalIconButton(
+                shape = MaterialTheme.shapes.small,
                 onClick = { onAmountChange(amount - 1) },
                 enabled = amount > 0,
                 colors =
@@ -144,6 +146,7 @@ private fun AmountStepper(
             textAlign = TextAlign.Center,
         )
         FilledTonalIconButton(
+            shape = MaterialTheme.shapes.small,
             onClick = { onAmountChange(amount + 1) },
             enabled = amount < DoughBalls.MAX_AMOUNT,
         ) {
