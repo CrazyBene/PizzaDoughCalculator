@@ -39,7 +39,7 @@ jobs:
 
       - name: Check formatting
         run: |
-          git ls-files -z '*.kt' ':!:legacy/' \
+          git ls-files -z '*.kt' \
             | xargs -0 java -jar "$RUNNER_TEMP/ktfmt.jar" --kotlinlang-style --dry-run --set-exit-if-changed
 
   build-and-test:
