@@ -64,8 +64,14 @@ jobs:
       - name: Build
         run: ./kotlin build
 
-      - name: Test
-        run: ./kotlin test
+      - name: Test (JVM and Android)
+        run: ./kotlin test -p jvm -p android
+
+      # The toolchain gives the whole browser run a fixed 30 s, and on the runner the first
+      # resource loads in CalculatorScreenTest alone take about that long. It runs on JVM and
+      # Android above; locally `./kotlin test` still runs it in the browser too.
+      - name: Test (web)
+        run: ./kotlin test -m shared -p wasmJs --exclude-classes='*.CalculatorScreenTest'
 
       - name: Upload test reports
         if: ${{ !cancelled() }}
