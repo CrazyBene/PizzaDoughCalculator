@@ -12,7 +12,8 @@ The launcher icon is the pizza emoji `emoji_u1f355.svg` from
 Copyright 2013 Google LLC. Licensed under the Apache License, Version 2.0
 ([licenses/Apache-2.0.txt](licenses/Apache-2.0.txt)).
 
-Changed: converted to an Android vector, recolored, rotated, scaled and put on a light background.
+Changed: converted to an Android vector, recolored, rotated, scaled and put on a light background;
+also turned into a single-color outline for Android's themed icons.
 
 ## Material Symbols (add, remove, delete, expand, restart icons)
 
