@@ -112,8 +112,8 @@ private fun AmountStepper(
                 onClick = onDeleteAtZero,
                 colors =
                     IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.24f),
+                        contentColor = MaterialTheme.colorScheme.error,
                     ),
             ) {
                 Icon(
