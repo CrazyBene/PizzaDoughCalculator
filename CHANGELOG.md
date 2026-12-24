@@ -7,8 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-24
+
+The app has been rebuilt from the ground up and now runs on Android, desktop and the web.
+
+### Added
+
+- Desktop app for Linux (`.deb`, `.tar.gz`) and Windows (`.msi`, `.zip`)
+- Web app, runs in the browser without installing
+- Two-column layout on wide screens and windows
+- Splash screen and a themed icon on Android 13+
+
 ### Changed
 
+- New look: basil green and cream theme with a matching dark mode, sections shown as cards
+- "Advanced Settings" is now called "Ratios"
+- Ingredients are listed in the order you add them: flour, salt, water, sugar, yeast, oil
+- The total weight is shown at the end of the ingredient list
+- Ingredients have icons instead of emojis
+- A custom dough's minus button turns into a delete button at 0; the extra delete button is gone
+- The minus button is disabled at 0
+- "Add dough" button with a label
+- Weights near a rounding step show the right number of decimals (9.996 g shows "10.0 g", not "10.00 g")
+- Stricter input limits: custom dough weights up to 10 000 g, up to 100 dough balls per size, ratios up to 500 %
+
+### Removed
+
+- Support for Android 6 (Android 7.0 or newer is now required)
 - Dough sizes and ratios saved by 1.x are not carried over: the app starts with the defaults again after updating
 
 ## [1.0.1] - 2026-12-18
@@ -44,5 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - English and German translations
 - Light and dark theme
 
+[Unreleased]: https://github.com/CrazyBene/PizzaDoughCalculator/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/CrazyBene/PizzaDoughCalculator/compare/v1.0.1...v2.0.0
 [1.0.1]: https://github.com/CrazyBene/PizzaDoughCalculator/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/CrazyBene/PizzaDoughCalculator/releases/tag/v1.0.0
