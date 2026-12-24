@@ -31,16 +31,28 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Cached so Maven Central's rate limit (HTTP 429) only matters once per version.
+      - name: Restore ktfmt cache
+        id: ktfmt-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ktfmt
+          key: ktfmt-${{ env.KTFMT_VERSION }}
+
       - name: Download ktfmt
+        if: steps.ktfmt-cache.outputs.cache-hit != 'true'
         run: |
-          curl -sSfL -o "$RUNNER_TEMP/ktfmt.jar" \
+          mkdir -p ~/.cache/ktfmt
+          curl -sSfL -o ~/.cache/ktfmt/ktfmt.jar \
             "https://repo1.maven.org/maven2/org/jetbrains/kotlinx/ktfmt/$KTFMT_VERSION/ktfmt-$KTFMT_VERSION-with-dependencies.jar"
-          echo "$KTFMT_SHA256  $RUNNER_TEMP/ktfmt.jar" | sha256sum --check
+
+      - name: Verify ktfmt
+        run: echo "$KTFMT_SHA256  $HOME/.cache/ktfmt/ktfmt.jar" | sha256sum --check
 
       - name: Check formatting
         run: |
           git ls-files -z '*.kt' \
-            | xargs -0 java -jar "$RUNNER_TEMP/ktfmt.jar" --kotlinlang-style --dry-run --set-exit-if-changed
+            | xargs -0 java -jar ~/.cache/ktfmt/ktfmt.jar --kotlinlang-style --dry-run --set-exit-if-changed
 
   build-and-test:
     name: Build and test
