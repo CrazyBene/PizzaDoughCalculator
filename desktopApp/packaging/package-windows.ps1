@@ -8,7 +8,11 @@
 # Run from the repository root in PowerShell: .\desktopApp\packaging\package-windows.ps1
 $ErrorActionPreference = 'Stop'
 
-$version = '2.0.0'
+# The app's version is kept in one place: versionName in androidApp/module.yaml.
+$match = Select-String -Path 'androidApp\module.yaml' -Pattern '^\s*versionName:\s*(\S+)'
+if (-not $match) { throw 'No versionName in androidApp\module.yaml' }
+$version = $match.Matches[0].Groups[1].Value
+
 $out = 'build\jpackage'
 $packaging = 'desktopApp\packaging'
 

@@ -4,7 +4,10 @@
 # jpackage, plus dpkg-deb and fakeroot. Run from the repository root.
 set -eu
 
-version=2.0.0
+# The app's version is kept in one place: versionName in androidApp/module.yaml.
+version=$(sed -n 's/^ *versionName: *//p' androidApp/module.yaml)
+[ -n "$version" ] || { echo "No versionName in androidApp/module.yaml" >&2; exit 1; }
+
 out=build/jpackage
 packaging=desktopApp/packaging
 
