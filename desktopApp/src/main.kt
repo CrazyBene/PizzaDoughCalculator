@@ -10,10 +10,10 @@ import io.github.crazybene.pizzadoughcalculator.data.calculatorInputRepository
 import io.github.crazybene.pizzadoughcalculator.resources.Res
 import io.github.crazybene.pizzadoughcalculator.resources.app_icon
 import io.github.crazybene.pizzadoughcalculator.resources.title
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import kotlin.system.exitProcess
 import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {

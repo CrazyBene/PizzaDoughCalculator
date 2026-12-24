@@ -1,7 +1,7 @@
 package io.github.crazybene.pizzadoughcalculator.domain
 
-import kotlinx.serialization.Serializable
 import kotlin.jvm.JvmInline
+import kotlinx.serialization.Serializable
 
 /** A weight in whole milligrams. Create one from grams with [grams], e.g. `180.grams`. */
 @Serializable

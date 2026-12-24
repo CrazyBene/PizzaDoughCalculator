@@ -7,10 +7,10 @@ import io.github.crazybene.pizzadoughcalculator.domain.Ratio
 import io.github.crazybene.pizzadoughcalculator.domain.Ratios
 import io.github.crazybene.pizzadoughcalculator.domain.Weight
 import io.github.crazybene.pizzadoughcalculator.domain.grams
-import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlinx.serialization.json.Json
 
 class CalculatorInputJsonTest {
     private val storedInput =

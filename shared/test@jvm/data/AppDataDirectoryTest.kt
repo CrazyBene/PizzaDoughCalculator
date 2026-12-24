@@ -1,8 +1,8 @@
 package io.github.crazybene.pizzadoughcalculator.data
 
-import okio.Path.Companion.toPath
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import okio.Path.Companion.toPath
 
 class AppDataDirectoryTest {
     @Test
