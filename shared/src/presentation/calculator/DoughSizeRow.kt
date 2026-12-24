@@ -29,6 +29,7 @@ import io.github.crazybene.pizzadoughcalculator.domain.Weight
 import io.github.crazybene.pizzadoughcalculator.domain.grams
 import io.github.crazybene.pizzadoughcalculator.presentation.components.NumberField
 import io.github.crazybene.pizzadoughcalculator.presentation.format.WholeGramsFormat
+import io.github.crazybene.pizzadoughcalculator.presentation.theme.PizzaDoughCalculatorTheme
 import io.github.crazybene.pizzadoughcalculator.resources.Res
 import io.github.crazybene.pizzadoughcalculator.resources.decrease_amount
 import io.github.crazybene.pizzadoughcalculator.resources.delete_size
@@ -154,7 +155,7 @@ private fun AmountStepper(
 internal fun DoughSizeRowsPreview() {
     var normal by remember { mutableStateOf(DoughBalls(180.grams, amount = 4)) }
     var custom by remember { mutableStateOf<DoughBalls?>(DoughBalls(300.grams, amount = 1)) }
-    MaterialTheme {
+    PizzaDoughCalculatorTheme {
         Surface {
             Column {
                 val rowModifier = Modifier.fillMaxWidth().padding(16.dp)

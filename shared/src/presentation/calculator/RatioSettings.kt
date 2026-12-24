@@ -29,6 +29,7 @@ import io.github.crazybene.pizzadoughcalculator.domain.Ratios
 import io.github.crazybene.pizzadoughcalculator.presentation.components.NumberField
 import io.github.crazybene.pizzadoughcalculator.presentation.components.Section
 import io.github.crazybene.pizzadoughcalculator.presentation.format.rememberFormats
+import io.github.crazybene.pizzadoughcalculator.presentation.theme.PizzaDoughCalculatorTheme
 import io.github.crazybene.pizzadoughcalculator.resources.Res
 import io.github.crazybene.pizzadoughcalculator.resources.default_ratio_hint
 import io.github.crazybene.pizzadoughcalculator.resources.ic_restart
@@ -149,7 +150,7 @@ private fun RatioField(
 @Composable
 internal fun RatioSettingsPreview() {
     var ratios by remember { mutableStateOf(Ratios(water = Ratio(65_00))) }
-    MaterialTheme {
+    PizzaDoughCalculatorTheme {
         Surface {
             Section(
                 title = stringResource(Res.string.ratios_title),

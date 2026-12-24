@@ -24,6 +24,7 @@ import io.github.crazybene.pizzadoughcalculator.domain.Weight
 import io.github.crazybene.pizzadoughcalculator.domain.grams
 import io.github.crazybene.pizzadoughcalculator.presentation.components.Section
 import io.github.crazybene.pizzadoughcalculator.presentation.format.rememberFormats
+import io.github.crazybene.pizzadoughcalculator.presentation.theme.PizzaDoughCalculatorTheme
 import io.github.crazybene.pizzadoughcalculator.resources.Res
 import io.github.crazybene.pizzadoughcalculator.resources.flour
 import io.github.crazybene.pizzadoughcalculator.resources.grams
@@ -105,7 +106,7 @@ private fun WeightRow(
 @Composable
 internal fun IngredientListPreview() {
     val input = CalculatorInput(normalSize = DoughBalls(180.grams, amount = 4))
-    MaterialTheme {
+    PizzaDoughCalculatorTheme {
         Surface {
             Section(
                 title = stringResource(Res.string.ingredients_title),

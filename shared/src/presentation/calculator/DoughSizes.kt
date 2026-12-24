@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import io.github.crazybene.pizzadoughcalculator.domain.CalculatorInput
 import io.github.crazybene.pizzadoughcalculator.domain.Weight
 import io.github.crazybene.pizzadoughcalculator.presentation.components.Section
+import io.github.crazybene.pizzadoughcalculator.presentation.theme.PizzaDoughCalculatorTheme
 import io.github.crazybene.pizzadoughcalculator.resources.Res
 import io.github.crazybene.pizzadoughcalculator.resources.add_size
 import io.github.crazybene.pizzadoughcalculator.resources.dough_title
@@ -105,7 +105,7 @@ fun DoughSizes(
 @Composable
 internal fun DoughSizesPreview() {
     var input by remember { mutableStateOf(CalculatorInput().addCustomSize()) }
-    MaterialTheme {
+    PizzaDoughCalculatorTheme {
         Surface {
             Section(
                 title = stringResource(Res.string.dough_title),

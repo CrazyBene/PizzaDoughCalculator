@@ -43,6 +43,7 @@ import io.github.crazybene.pizzadoughcalculator.domain.Weight
 import io.github.crazybene.pizzadoughcalculator.domain.grams
 import io.github.crazybene.pizzadoughcalculator.presentation.components.CollapsibleSection
 import io.github.crazybene.pizzadoughcalculator.presentation.components.Section
+import io.github.crazybene.pizzadoughcalculator.presentation.theme.PizzaDoughCalculatorTheme
 import io.github.crazybene.pizzadoughcalculator.resources.Res
 import io.github.crazybene.pizzadoughcalculator.resources.dough_title
 import io.github.crazybene.pizzadoughcalculator.resources.ingredients_title
@@ -230,5 +231,5 @@ internal fun CalculatorScreenPreview() {
             },
         )
     }
-    MaterialTheme { Surface { CalculatorScreen(viewModel) } }
+    PizzaDoughCalculatorTheme { Surface { CalculatorScreen(viewModel) } }
 }

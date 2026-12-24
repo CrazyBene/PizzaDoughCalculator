@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.crazybene.pizzadoughcalculator.presentation.theme.PizzaDoughCalculatorTheme
 import org.jetbrains.compose.reload.DevelopmentEntryPoint
 
 @Composable
@@ -41,7 +42,7 @@ internal fun SectionTitle(title: String, modifier: Modifier = Modifier) {
 @DevelopmentEntryPoint
 @Composable
 internal fun SectionPreview() {
-    MaterialTheme {
+    PizzaDoughCalculatorTheme {
         Surface {
             Section(title = "Section", modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                 Text(text = "Content", modifier = Modifier.padding(16.dp))

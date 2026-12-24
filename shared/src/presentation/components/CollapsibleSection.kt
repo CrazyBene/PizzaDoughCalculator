@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +26,7 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.crazybene.pizzadoughcalculator.presentation.theme.PizzaDoughCalculatorTheme
 import io.github.crazybene.pizzadoughcalculator.resources.Res
 import io.github.crazybene.pizzadoughcalculator.resources.collapse_section
 import io.github.crazybene.pizzadoughcalculator.resources.expand_section
@@ -94,7 +94,7 @@ fun CollapsibleSection(
 @Composable
 internal fun CollapsibleSectionPreview() {
     var expanded by remember { mutableStateOf(false) }
-    MaterialTheme {
+    PizzaDoughCalculatorTheme {
         Surface {
             Column(modifier = Modifier.padding(16.dp)) {
                 CollapsibleSection(
