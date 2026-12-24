@@ -1,0 +1,14 @@
+product: jvm/app
+
+apply:
+  - //common.module-template.yaml
+
+dependencies:
+  - //shared
+  - $compose.desktop.currentOs
+  - $libs.kotlinx.coroutines.swing
+
+settings:
+  compose: enabled
+  jvm:
+    mainClass: io.github.crazybene.pizzadoughcalculator.MainKt

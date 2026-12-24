@@ -1,0 +1,42 @@
+product:
+  type: kmp/lib
+  platforms: [ android, jvm, wasmJs ]
+
+aliases:
+  - nonAndroid: [ jvm, wasmJs ]
+
+apply:
+  - //common.module-template.yaml
+
+dependencies:
+  - $compose.runtime
+  - $compose.foundation
+  - $compose.material3
+  - $libs.compose.material3.adaptive
+  - $compose.ui
+  - $compose.components.resources
+  - $compose.hotReload.runtimeApi
+  - $libs.androidx.lifecycle.viewmodel.compose
+  - $libs.androidx.lifecycle.runtime.compose
+  - $kotlin.serialization.json
+  - $libs.androidx.datastore.core.okio
+
+test-dependencies:
+  - $libs.kotlinx.coroutines.test
+  - $libs.okio.fakefilesystem
+  - $compose.uiTest
+
+dependencies@android:
+  - $compose.uiTooling
+
+settings:
+  kotlin:
+    serialization:
+      enabled: true
+      version: 1.13.0
+  compose:
+    enabled: true
+    resources:
+      packageName: io.github.crazybene.pizzadoughcalculator.resources
+      # Generate public accessors so other modules (and previews) can use Res.*
+      exposedAccessors: true

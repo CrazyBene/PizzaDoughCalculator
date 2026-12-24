@@ -1,0 +1,263 @@
+# Builds a draft release whenever main has a versionName (androidApp/module.yaml) that isn't
+# released yet. Publishing the draft on GitHub creates the tag v<versionName> and deploys Pages.
+# Pushes to main that keep a released version skip everything after the first job.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Queue runs instead of cancelling, so a draft is never deleted without being created again.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  KOTLIN_CLI_NO_WELCOME_BANNER: 1
+
+jobs:
+  version:
+    name: Check version
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # Drafts are only visible with write access.
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+      version: ${{ steps.check.outputs.version }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check version, versionCode and changelog
+        id: check
+        run: |
+          version=$(sed -n 's/^ *versionName: *//p' androidApp/module.yaml)
+          code=$(sed -n 's/^ *versionCode: *//p' androidApp/module.yaml)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "versionName $version, versionCode $code"
+
+          draft=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.tag_name == \"v$version\") | .draft")
+          if [ "$draft" = "false" ]; then
+            echo "v$version is already released, nothing to do."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Android only installs an update with a higher versionCode than the installed app.
+          latest=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          if [ -n "$latest" ]; then
+            gh release download "$latest" --pattern '*.apk' --dir "$RUNNER_TEMP/latest"
+            tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+            latest_code=$("$tools/aapt2" dump badging "$RUNNER_TEMP"/latest/*.apk \
+              | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")
+            if [ "$code" -le "$latest_code" ]; then
+              echo "::error::versionCode $code must be higher than $latest_code of $latest"
+              exit 1
+            fi
+          fi
+
+          if ! grep -q "^## \[$version\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no section '## [$version]'"
+            exit 1
+          fi
+          echo "release=true" >> "$GITHUB_OUTPUT"
+
+  android:
+    name: Android APK
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # The signing secrets live in this environment, which only main may use.
+    environment: release
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      # Certificate of the key that signed every release so far; Android rejects updates with another.
+      CERT_SHA256: aa6c5bdd1c02dabdf28ae3cf0b676b5ad72c13b40f16f025711fbe1859a3891a
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cache/JetBrains/Kotlin
+            ~/.cache/ms-playwright
+          key: kotlin-toolchain-${{ runner.os }}-${{ hashFiles('kotlin', 'project.yaml', '**/module.yaml', 'common.module-template.yaml', 'libs.versions.toml') }}
+          restore-keys: kotlin-toolchain-${{ runner.os }}-
+
+      - name: Build
+        run: ./kotlin build -m androidApp -v release
+
+      - name: Sign
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          unsigned=build/tasks/_androidApp_buildAndroidRelease/gradle-project-release-unsigned.apk
+          apk="$RUNNER_TEMP/out/PizzaDoughCalculator-v$VERSION.apk"
+          mkdir -p "$RUNNER_TEMP/out"
+          keystore="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$keystore"' EXIT
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+
+          "$tools/zipalign" -c -p 4 "$unsigned"
+          # Passwords are read from the environment, never written to a file.
+          "$tools/apksigner" sign --ks "$keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
+            --out "$apk" "$unsigned"
+          "$tools/apksigner" verify --print-certs "$apk" 2>/dev/null \
+            | grep -q "certificate SHA-256 digest: $CERT_SHA256" \
+            || { echo "::error::APK is not signed with the release key"; exit 1; }
+          rm -f "$apk.idsig"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: ${{ runner.temp }}/out/
+          retention-days: 7
+          if-no-files-found: error
+
+  linux:
+    name: Linux packages and web
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cache/JetBrains/Kotlin
+            ~/.cache/ms-playwright
+          key: kotlin-toolchain-${{ runner.os }}-${{ hashFiles('kotlin', 'project.yaml', '**/module.yaml', 'common.module-template.yaml', 'libs.versions.toml') }}
+          restore-keys: kotlin-toolchain-${{ runner.os }}-
+
+      # jpackage from the same JDK as on the development machine.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Install fakeroot for the .deb
+        run: sudo apt-get update && sudo apt-get install -y fakeroot
+
+      - name: Build .deb and .tar.gz
+        run: sh desktopApp/packaging/package-linux.sh
+
+      - name: Build web
+        run: ./kotlin build -m webApp -v release
+
+      - name: Collect files
+        run: |
+          out="$RUNNER_TEMP/out"
+          mkdir -p "$out"
+          cp build/jpackage/*.deb "$out/PizzaDoughCalculator-v$VERSION-linux-x64.deb"
+          cp build/jpackage/*.tar.gz "$out/PizzaDoughCalculator-v$VERSION-linux-x64.tar.gz"
+          (cd build/tasks/_webApp_buildWasmJsAppWasmJsRelease \
+            && zip -r -q "$out/PizzaDoughCalculator-v$VERSION-web.zip" .)
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: ${{ runner.temp }}/out/
+          retention-days: 7
+          if-no-files-found: error
+
+  windows:
+    name: Windows packages
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      WIX_VERSION: 7.0.1
+    steps:
+      - uses: actions/checkout@v7
+
+      # jpackage needs JDK 24+ for WiX 4 and later.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      # Same setup as on a development machine, see package-windows.ps1. Accepts the WiX 7 EULA.
+      - name: Install WiX
+        # GitHub only checks the exit code of the last command, so check each one.
+        run: |
+          function Invoke-Checked([scriptblock] $Command) {
+              & $Command
+              if ($LASTEXITCODE -ne 0) { throw "Failed with exit code ${LASTEXITCODE}: $Command" }
+          }
+          $wix = "$env:USERPROFILE\.dotnet\tools\wix.exe"
+          Invoke-Checked { dotnet tool install --global wix --version $env:WIX_VERSION }
+          "$env:USERPROFILE\.dotnet\tools" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          Invoke-Checked { & $wix eula accept wix7 }
+          Invoke-Checked { & $wix extension add -g "WixToolset.Util.wixext/$env:WIX_VERSION" }
+          Invoke-Checked { & $wix extension add -g "WixToolset.UI.wixext/$env:WIX_VERSION" }
+
+      - name: Build .msi and .zip
+        run: .\desktopApp\packaging\package-windows.ps1
+
+      - name: Collect files
+        run: |
+          $out = "$env:RUNNER_TEMP\out"
+          New-Item -ItemType Directory -Path $out | Out-Null
+          Copy-Item build\jpackage\*.msi "$out\PizzaDoughCalculator-v$env:VERSION-windows-x64.msi"
+          Copy-Item build\jpackage\*.zip "$out\PizzaDoughCalculator-v$env:VERSION-windows-x64.zip"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: ${{ runner.temp }}/out/
+          retention-days: 7
+          if-no-files-found: error
+
+  draft:
+    name: Draft release
+    needs: [version, android, linux, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/files
+          merge-multiple: true
+
+      - name: Create or replace the draft
+        run: |
+          tag="v$VERSION"
+          # The release notes are this version's section of CHANGELOG.md.
+          awk -v head="## [$VERSION]" \
+            'index($0, head) == 1 { found = 1; next } found && /^## \[/ { exit } found' \
+            CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+
+          # A draft from an earlier push to main is replaced, so it always matches main.
+          old=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.tag_name == \"$tag\" and .draft) | .id")
+          for id in $old; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"; done
+
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "$tag" \
+            --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP"/files/*

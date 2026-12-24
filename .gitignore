@@ -1,11 +1,18 @@
-*.iml
-.gradle
-/local.properties
-/.idea
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+/build/
+.idea/
+
+# Local machine settings (Android SDK path)
 local.properties
-app/release
+
+# IntelliJ module files and OS clutter
+*.iml
+.DS_Store
+
+# Android release signing: key and passwords stay out of git
+keystore.properties
+*.keystore
+*.jks
+# Built or signed apps belong in build/
+*.apk
+*.aab
+*.idsig

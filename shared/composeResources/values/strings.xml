@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- General -->
+    <string name="title">Pizza Dough Calculator</string>
+    <string name="subtitle">(for Saturdays)</string>
+
+    <!-- Units -->
+    <string name="grams">%1$s g</string>
+    <string name="gram_unit">g</string>
+
+    <!-- Dough sizes -->
+    <string name="dough_title">Dough</string>
+    <string name="size_normal">Normal</string>
+    <string name="size_big">Big/Bigger Crust</string>
+    <string name="size_small_sheet">Sheet (2/3)</string>
+    <string name="decrease_amount">Decrease amount</string>
+    <string name="increase_amount">Increase amount</string>
+    <string name="add_size">Add dough</string>
+    <string name="delete_size">Delete dough</string>
+    <string name="total_weight">Total weight</string>
+
+    <!-- Ratios -->
+    <string name="ratios_title">Ratios</string>
+    <string name="expand_section">Expand</string>
+    <string name="collapse_section">Collapse</string>
+    <string name="water_ratio">Water ratio</string>
+    <string name="salt_ratio">Salt ratio</string>
+    <string name="yeast_ratio">Yeast ratio</string>
+    <string name="oil_ratio">Oil ratio</string>
+    <string name="sugar_ratio">Sugar ratio</string>
+    <string name="default_ratio_hint">Default: %1$s %</string>
+    <string name="reset_to_default">Reset to default</string>
+
+    <!-- Ingredients -->
+    <string name="ingredients_title">Ingredients</string>
+    <string name="flour">Flour</string>
+    <string name="water">Water</string>
+    <string name="salt">Salt</string>
+    <string name="yeast">Yeast</string>
+    <string name="oil">Oil</string>
+    <string name="sugar">Sugar</string>
+</resources>

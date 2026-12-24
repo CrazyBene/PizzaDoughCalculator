@@ -1,0 +1,17 @@
+product: android/app
+
+apply:
+  - //common.module-template.yaml
+
+dependencies:
+  - //shared
+  - $libs.androidx.activity.compose
+  - $libs.androidx.core.splashscreen
+
+settings:
+  compose: enabled
+  android:
+    applicationId: io.github.crazybene.pizzadoughcalculator
+    namespace: io.github.crazybene.pizzadoughcalculator
+    versionCode: 2
+    versionName: 1.0.1
