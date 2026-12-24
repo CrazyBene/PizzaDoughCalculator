@@ -1,0 +1,49 @@
+# Deploys the web app of a release to GitHub Pages when you publish the release, so the site always
+# shows the latest released version. Run it by hand to deploy the latest release again.
+name: Pages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a running one always finishes.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Settings → Environments → github-pages must allow the tags v*, which a release runs on.
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # Empty when run by hand: then the latest release.
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - name: Download the web app of the release
+        run: |
+          tag=${TAG:-$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)}
+          echo "Deploying $tag"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*-web.zip' \
+            --dir "$RUNNER_TEMP"
+          unzip -q "$RUNNER_TEMP"/*-web.zip -d "$RUNNER_TEMP/site"
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5
