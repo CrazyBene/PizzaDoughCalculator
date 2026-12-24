@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  # Also on main: caches saved there can be used by every pull request.
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A new push to a pull request cancels its older run; runs on main always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  KOTLIN_CLI_NO_WELCOME_BANNER: 1
+
+jobs:
+  format:
+    name: Format (ktfmt)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      # Same version as the IntelliJ ktfmt plugin; needs Java 17, the runner's default.
+      KTFMT_VERSION: 0.65.1
+      KTFMT_SHA256: 97caf2a7f78fe4d129e96b53d6df238d00540c2fc35cb930a86548ebfeb36da1
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download ktfmt
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/ktfmt.jar" \
+            "https://repo1.maven.org/maven2/org/jetbrains/kotlinx/ktfmt/$KTFMT_VERSION/ktfmt-$KTFMT_VERSION-with-dependencies.jar"
+          echo "$KTFMT_SHA256  $RUNNER_TEMP/ktfmt.jar" | sha256sum --check
+
+      - name: Check formatting
+        run: |
+          git ls-files -z '*.kt' ':!:legacy/' \
+            | xargs -0 java -jar "$RUNNER_TEMP/ktfmt.jar" --kotlinlang-style --dry-run --set-exit-if-changed
+
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      # The toolchain downloads itself, a JDK, dependencies, Node.js and (for the Wasm tests) a
+      # Chromium. The Android SDK comes with the runner (ANDROID_HOME, licenses accepted).
+      - name: Restore toolchain cache
+        id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cache/JetBrains/Kotlin
+            ~/.cache/ms-playwright
+          key: kotlin-toolchain-${{ runner.os }}-${{ hashFiles('kotlin', 'project.yaml', '**/module.yaml', 'common.module-template.yaml', 'libs.versions.toml') }}
+          restore-keys: kotlin-toolchain-${{ runner.os }}-
+
+      - name: Build
+        run: ./kotlin build
+
+      - name: Test
+        run: ./kotlin test
+
+      - name: Upload test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: build/reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      # Only main saves, so pull requests don't fill the 10 GB cache limit with their own copies.
+      - name: Save toolchain cache
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.cache/JetBrains/Kotlin
+            ~/.cache/ms-playwright
+          key: ${{ steps.cache.outputs.cache-primary-key }}
